@@ -1,0 +1,273 @@
+ ▐▛███▛█   Claude Code v2.1.341
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   ~/master/GCA/GCA-A1
+
+
+❯ No cambies código. Repasa el apartado Aclaraciones de docs/enunciado.md punto 
+  por punto contra el backend y el frontend y dame una tabla: la regla, dónde   
+  se cumple (fichero y función) y si hay algún caso que no se cumple o que el   
+  código decide por su cuenta.                                                  
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Leo el backend entero.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Ahora el frontend.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Compruebo un par de cosas que dependen de docs/ y de la configuración del
+  entorno.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ He repasado las 31 aclaraciones contra el backend y el frontend. No he tocado
+  nada. Rutas abreviadas: b/ es src/backend/app/ y f/ es src/frontend/src/app/.
+
+  Leyenda: ✅ se cumple · ⚠️ se cumple, pero hay un caso límite o una decisión
+  del código · ❌ no se cumple.
+
+  Fechas y reservas
+
+  Regla: Reloj en hora de Madrid; creada_en y resuelta_en en UTC
+  Dónde se cumple: b/common/service.py: ahora(), hoy(), a_utc(); se usan en
+    reservas/service.py: crear_reserva, aprobar, rechazar
+  Casos que fallan o que decide el código: ⚠️ Frontend: pagina-recurso.ts
+    calcula hoy y ultimoDia con el reloj del navegador (new Date()), no con el
+    de Madrid. Con otra zona horaria, o cerca de medianoche, la fecha inicial
+    puede estar fuera de plazo (sale un error) y cambiarFecha puede no dejar
+    elegir un día que el servidor sí acepta. ⚠️ creada_en sale en la API sin
+    zona horaria (2026-12-11T13:00:00, sin Z). Ahora no importa porque el
+    frontend no lo muestra. ⚠️ _crear_token (usuarios/service.py) lee el reloj
+    por su cuenta, no con ahora(). Es para el token, no para una regla.
+  ────────────────────────────────────────
+  Regla: Un solo día
+  Dónde se cumple: b/reservas/model.py: Reserva tiene una sola fecha; el
+    formulario envía una sola fecha
+  Casos que fallan o que decide el código: ✅
+  ────────────────────────────────────────
+  Regla: Salas: horas en punto, sin máximo de tramos, todos los días
+  Dónde se cumple: _comprobar_horas y _en_punto en reservas/service.py; no se
+    comprueba ni el número de tramos ni el día de la semana
+  Casos que fallan o que decide el código: ⚠️ Si una hora llega con zona
+    horaria ("10:00+01:00"), Pydantic la acepta. Al compararla con time(8)
+    salta un TypeError y se devuelve un 500 genérico en vez de un error de
+    validación. Solo pasa llamando a la API a mano.
+  ────────────────────────────────────────
+  Regla: Cuándo empieza: la de sala a su hora de inicio, la de día completo a
+    las 08:00
+  Dónde se cumple: _ha_empezado y _reserva_empezada, con INICIO_DIA_COMPLETO =
+    time(8)
+  Casos que fallan o que decide el código: ⚠️ El código decide que a la hora
+    exacta de inicio la reserva ya ha empezado (<= ahora).
+  ────────────────────────────────────────
+  Regla: Ventana: hoy vale si la reserva no ha empezado; el día 30 entra
+  Dónde se cumple: _comprobar_plazo (hoy <= fecha <= hoy+30) y después
+    ReservaYaEmpezada en crear_reserva
+  Casos que fallan o que decide el código: ✅ El código decide el orden de las
+    comprobaciones (motivo → recurso → plazo → horas → empezada → solape), es
+    decir, qué error sale si fallan varias a la vez.
+  ────────────────────────────────────────
+  Regla: Horas según el tipo, validadas en el service
+  Dónde se cumple: _comprobar_horas; CrearReservaDTO admite las horas como
+    opcionales
+  Casos que fallan o que decide el código: ✅ El frontend solo envía horas si
+    esSala() (formulario-reserva.ts: reservar).
+  ────────────────────────────────────────
+  Regla: Motivo obligatorio, 200 caracteres como máximo
+  Dónde se cumple: _comprobar_motivo
+  Casos que fallan o que decide el código: ⚠️ El código decide quitar los
+    espacios de los extremos, contar después y guardar el texto ya recortado.
+    Si falta el campo en el JSON sale VALIDACION («Falta el campo 'motivo'») y
+    no MOTIVO_OBLIGATORIO. El textarea no tiene maxlength: lo valida solo la
+    API.
+  ────────────────────────────────────────
+  Regla: Sin límites por usuario
+  Dónde se cumple: No hay ninguna comprobación por usuario
+  Casos que fallan o que decide el código: ✅
+
+  Ocupación
+
+  Regla: Qué muestra: solo libre u ocupado, un único valor en día completo
+  Dónde se cumple: TramoDTO (solo horas y libre); _tramos_del_dia y
+    _tramo_de_dia_completo; f/.../ocupacion/ocupacion.html
+  Casos que fallan o que decide el código: ⚠️ Añadido que no está en docs/: el
+    endpoint GET /recursos/{id}/ocupacion/mes (consultar_ocupacion_mes) y el
+    calendario (calendario.ts), que marca en rojo los días ocupados del todo.
+    Respeta la regla porque no da datos de nadie, pero es una funcionalidad
+    nueva.
+  ────────────────────────────────────────
+  Regla: Fechas admitidas: las mismas que al reservar; si no, error de
+    validación
+  Dónde se cumple: _comprobar_plazo en consultar_ocupacion (FechaFueraDePlazo,
+    422)
+  Casos que fallan o que decide el código: ⚠️ En la vista por mes, el código
+    admite un mes que está en plazo solo en parte: devuelve únicamente los
+    días en plazo y da error solo si no queda ninguno.
+  ────────────────────────────────────────
+  Regla: Hoy: lo que ya ha empezado sale ocupado
+  Dónde se cumple: _tramo_de_sala y _tramo_de_dia_completo con _ha_empezado
+  Casos que fallan o que decide el código: ✅
+
+  Aprobación y cancelación
+
+  Regla: Las del responsable nacen aprobadas, con él como resuelta_por y la
+    hora de creación como resuelta_en
+  Dónde se cumple: crear_reserva (es_responsable)
+  Casos que fallan o que decide el código: ✅
+  ────────────────────────────────────────
+  Regla: Pendientes: todas, ordenadas por fecha y hora de inicio; no ve el
+    historial de los demás
+  Dónde se cumple: listar_pendientes y repository.listar_pendientes_desde
+    (order_by fecha, hora_inicio, id); listar_mias filtra por solicitante
+  Casos que fallan o que decide el código: ⚠️ El orden lo decide SQLite: las
+    de día completo (hora_inicio NULL) salen antes que las de sala del mismo
+    día. ⚠️ PendienteDTO hereda se_puede_cancelar, que vale true para reservas
+    que el responsable no puede cancelar. La interfaz no lo usa, pero el
+    contrato es engañoso.
+  ────────────────────────────────────────
+  Regla: Motivo de rechazo obligatorio, 200 caracteres como máximo
+  Dónde se cumple: _comprobar_motivo_rechazo
+  Casos que fallan o que decide el código: ⚠️ Se comprueba antes que la
+    reserva. Si la reserva ya está resuelta y el motivo viene vacío, sale
+    MOTIVO_RECHAZO_OBLIGATORIO y no el error de estado.
+  ────────────────────────────────────────
+  Regla: Sin revocación
+  Dónde se cumple: aprobar y rechazar solo pasan desde PENDIENTE
+    (cambiar_estado(..., (PENDIENTE,), ...)); no existe un endpoint de
+    revocación
+  Casos que fallan o que decide el código: ✅
+  ────────────────────────────────────────
+  Regla: Cancelación: solo quien la pidió, solo pendiente o aprobada y sin
+    empezar; no se guarda cuándo se canceló
+  Dónde se cumple: cancelar: ReservaAjena → ReservaNoCancelable →
+    ReservaEmpezada; botón según se_puede_cancelar en mis-reservas.html
+  Casos que fallan o que decide el código: ✅ El recurso queda libre porque
+    ESTADOS_VIVOS no incluye CANCELADA.
+  ────────────────────────────────────────
+  Regla: Pendiente sin resolver: sigue pendiente, no se puede resolver ni
+    cancelar, deja de salir al responsable; el trabajador la ve sin opción de
+    cancelar
+  Dónde se cumple: _comprobar_resoluble (ReservaEmpezada), cancelar, el filtro
+    de listar_pendientes y _se_puede_cancelar
+  Casos que fallan o que decide el código: ✅
+  ────────────────────────────────────────
+  Regla: Operaciones que coinciden: gana la primera
+  Dónde se cumple: repository.cambiar_estado: un UPDATE ... WHERE estado IN
+    (...) comprobando rowcount; si pierde, lanza ReservaNoPendiente o
+    ReservaNoCancelable
+  Casos que fallan o que decide el código: ✅
+
+  Recursos
+
+  Regla: Tipo: enumerado TipoRecurso; la modalidad se deriva del tipo
+  Dónde se cumple: b/recursos/model.py: TipoRecurso, propiedad modalidad en
+    Sala, Vehiculo y Equipo; f/recursos/model/recurso.ts
+  Casos que fallan o que decide el código: ✅
+  ────────────────────────────────────────
+  Regla: Datos propios obligatorios según el tipo, solo informativos
+  Dónde se cumple: DTO por tipo con el campo obligatorio; DatoPropioPipe en la
+    lista y en la ficha; ninguna regla los usa
+  Casos que fallan o que decide el código: ⚠️ En la tabla son nullable=True y
+    ni crear_recursos ni las entidades lo comprueban (hoy solo crea recursos
+    el seed). Un recurso al que le falte el dato propio daría un 500 al
+    serializarlo.
+  ────────────────────────────────────────
+  Regla: Inactivos: no hay forma de desactivar; sus reservas siguen saliendo a
+    su solicitante
+  Dónde se cumple: obtener_activo (detalle, ocupación, crear) y
+    listar_activos; obtener_por_ids incluye los inactivos para listar_mias
+  Casos que fallan o que decide el código: ⚠️ El código decide por su cuenta:
+    listar_pendientes también usa obtener_por_ids. Una pendiente de un recurso
+    inactivo le sigue saliendo al responsable y la puede aprobar. El enunciado
+    solo habla de las reservas de su solicitante.
+
+  Sesión y errores
+
+  Regla: Token: JWT de 8 h en Authorization, nada guardado en el servidor;
+    localStorage; cerrar sesión es borrarlo
+  Dónde se cumple: usuarios/service.py: _crear_token, usuario_del_token;
+    sesion.interceptor.ts; sesion.service.ts: cerrarSesion
+  Casos que fallan o que decide el código: ✅ El código decide además cerrar
+    la sesión ante cualquier 401 y que conSesionGuard deje pasar si el backend
+    no contesta.
+  ────────────────────────────────────────
+  Regla: Contraseñas con bcrypt
+  Dónde se cumple: hashear_contrasena y _contrasena_correcta
+  Casos que fallan o que decide el código: ✅
+  ────────────────────────────────────────
+  Regla: Errores con la misma forma y en español, también los 422
+  Dónde se cumple: b/common/controller.py: registrar_manejadores_errores,
+    _mensaje_validacion
+  Casos que fallan o que decide el código: ✅ El código decide que los 422 de
+    Pydantic llevan siempre el código VALIDACION y solo el mensaje del primer
+    error.
+  ────────────────────────────────────────
+  Regla: Mensaje genérico si el backend no contesta
+  Dónde se cumple: f/common/data/errores.ts: mensajeDeError
+  Casos que fallan o que decide el código: ⚠️ El mensaje genérico también sale
+    para cualquier respuesta que no tenga la forma ErrorDTO, por ejemplo un
+    502 del proxy. Es razonable, pero es más amplio que «no contesta».
+
+  Arquitectura y entorno
+
+  Regla: La ruta de ocupación cuelga de /recursos
+  Dónde se cumple: reservas/controller.py: ocupacion, ocupacion_mes
+  Casos que fallan o que decide el código: ✅
+  ────────────────────────────────────────
+  Regla: Entre módulos, a través del service
+  Dónde se cumple: reservas/service.py usa recursos_service y
+    usuarios_service; el frontend respeta la dirección reservas → recursos
+  Casos que fallan o que decide el código: ⚠️ Los controllers de recursos y
+    reservas importan usuario_actual y exigir_responsable de
+    usuarios/controller.py. Es una dependencia de controller a controller: no
+    es el repository, pero tampoco el service.
+  ────────────────────────────────────────
+  Regla: Todas las reglas en el service
+  Dónde se cumple: reservas/service.py
+  Casos que fallan o que decide el código: ❌ Hay una excepción: la regla de
+    quién puede aprobar o rechazar la aplica el controller
+    (Depends(exigir_responsable)). service.aprobar y service.rechazar no
+    comprueban el rol: llamados directamente con un trabajador, funcionarían.
+    Afecta a los tests posteriores. Además, el frontend repite HORA_APERTURA,
+    HORA_CIERRE y DIAS_DE_ANTELACION en reserva.ts, aunque solo para los
+    formularios.
+  ────────────────────────────────────────
+  Regla: El solape se comprueba en el service, sin garantía ante peticiones
+    simultáneas
+  Dónde se cumple: _se_solapan y listar_vivas en crear_reserva, con un
+    comentario sobre la limitación
+  Casos que fallan o que decide el código: ✅
+  ────────────────────────────────────────
+  Regla: Ejecución: uvicorn y Angular con proxy; Python 3.10, Node 22, Angular
+    estable
+  Dónde se cumple: proxy.conf.json (/api → 127.0.0.1:8000), angular.json
+    (proxyConfig), @angular/core ^22.3.0
+  Casos que fallan o que decide el código: ✅ No se fija Node 22 en ningún
+    sitio (engines, .nvmrc).
+  ────────────────────────────────────────
+  Regla: Datos iniciales: 2 responsables, 3 trabajadores, 30 recursos con 1
+    inactivo por tipo, misma contraseña, 6 pendientes con fechas relativas;
+    borra y recarga
+  Dónde se cumple: b/seed.py: main, con recrear_tablas y las reservas creadas
+    mediante crear_reserva
+  Casos que fallan o que decide el código: ✅
+  ────────────────────────────────────────
+  Regla: Fuera del alcance: editar, notificaciones, administración
+  Dónde se cumple: No hay endpoints ni pantallas para nada de eso
+  Casos que fallan o que decide el código: ✅
+
+  Lo que más pesa
+
+  1. La regla de quién aprueba está en el controller y no en el service. Es el
+     único ❌ y es justo lo que la aclaración quiere evitar para los tests.
+  2. El frontend usa el reloj del navegador para el plazo, no el de Madrid.
+  3. Ni la vista de ocupación por mes ni el calendario están en docs/.
+  4. Las pendientes de recursos inactivos le siguen saliendo al responsable, y
+     las puede aprobar.
+  5. Errores 500 en casos límite: una hora con zona horaria y un recurso sin su
+     dato propio.
+
+✻ Cogitated for 1m 54s · done Friday 9:18 PM
