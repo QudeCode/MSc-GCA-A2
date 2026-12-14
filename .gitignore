@@ -7,6 +7,10 @@ venv/
 .mypy_cache/
 .ruff_cache/
 
+# Cobertura de las pruebas
+.coverage
+htmlcov/
+
 # Node y Angular
 node_modules/
 dist/
