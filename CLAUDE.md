@@ -11,6 +11,7 @@ Trabajo de máster: partiendo de la aplicación ya hecha, crear un entorno de pr
 - No cambies el código de la aplicación (`src/`) para que pase un test. Arreglar el proyecto no es el objetivo de este trabajo.
 
 ## Pruebas
+- Ficheros de prueba con el nombre `*_test.py`, como `smoke_test.py`.
 
 ## Git
 - Trabaja y haz commit en la rama `GCA-A2`, sin crear otras ramas, salvo que Raúl pida otra cosa.
