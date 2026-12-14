@@ -45,6 +45,17 @@ Todo el entorno de pruebas está en Python: pytest para las unitarias y las de i
 4. **`RESERVAS_DB_PATH` se lee al importar.** Hay que fijarlo antes de importar `app`.
 5. **No hay herramientas de pruebas instaladas.** Faltan `pytest`, `httpx` (el `TestClient` lo necesita) y Playwright. Hay que decidir qué dependencias añadir antes de escribir la primera prueba.
 
+## Decisiones sobre los fallos de las pruebas de integración
+
+Las pruebas de integración destaparon entradas que la aplicación responde con un 500 (o con `ERROR_INTERNO`) en vez de con un error claro. No se cambia `src/` para que pasen: las pruebas esperan lo decidido aquí y quedan en rojo hasta que se corrija la aplicación.
+
+1. **Fallo de las propias pruebas.** `_cuerpo_de_sala` recibía `recurso_id` como parámetro y como campo que cambiar, y lanzaba `TypeError` antes de llamar a la API. Corregido en la prueba.
+2. **Ids mayores que el máximo de 64 bits (2^63).** SQLite no los admite y el repository lanza `OverflowError` (500). Un id fuera de rango es una entrada no válida: se espera 422 `VALIDACION`, no 404. Aplica al detalle de un recurso, a reservar (`recurso_id`), a la ocupación del día y a aprobar, rechazar y cancelar. Con 2^63−1, que sí cabe, sigue siendo 404. El mismo fallo con el `sub` de un token no se prueba: solo se alcanza con un token firmado con la clave del servidor, y no lo cubriría la misma corrección, porque un token no válido debe dar 401 y no 422.
+3. **Hora con zona horaria** (`"10:00+01:00"`). Pydantic la acepta y el service la compara con horas sin zona: `TypeError` (500). Se espera 422 `VALIDACION`.
+4. **Mes `0000-01`.** Cumple el patrón del parámetro, pero `date(0, 1, 1)` lanza `ValueError` (500). Se espera 422 `VALIDACION`.
+5. **Cuerpo con UTF-8 no válido.** FastAPI no puede leer el cuerpo y el manejador de errores lo devuelve como `ERROR_INTERNO`, "Se ha producido un error inesperado.", en contra de RF-18. Se espera 422 `VALIDACION`.
+6. **Solapes con peticiones simultáneas.** Falla como se preveía (ver "Limitaciones"): se crean todas las reservas del mismo hueco.
+
 ## Limitaciones
 
 - **Solapes con peticiones simultáneas.** El enunciado asume que el solape no está garantizado ante peticiones simultáneas: el service comprueba el solape y guarda en pasos separados. La prueba de la funcionalidad 3 puede fallar, o fallar solo a veces, por esa limitación, y no se cambia `src/` para que pase. Se deja en rojo, sin marcarla como fallo esperado (`xfail`), como evidencia del defecto.
