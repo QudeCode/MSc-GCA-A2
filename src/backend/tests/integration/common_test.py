@@ -2,13 +2,17 @@
 
 Todos los errores llegan como {codigo, mensaje}: los de dominio (401, 403,
 404, 409, 422), los de validación de FastAPI (JSON inválido, campo que falta,
-tipo incorrecto) y los del propio enrutado (ruta inexistente y 405).
+tipo incorrecto), los del propio enrutado (ruta inexistente y 405) y los
+inesperados (500).
 """
 
 from datetime import timedelta
 
 import pytest
+from fastapi.testclient import TestClient
 
+from app.main import app
+from app.recursos import service as recursos_service
 from app.reservas.model import EstadoReserva
 from tests.integration.conftest import comprobar_error
 
@@ -155,3 +159,31 @@ def test_errores_de_dominio_llegan_con_la_forma_comun(cliente, datos, reloj):
         422,
         "FECHA_FUERA_DE_PLAZO",
     )
+
+
+# --- Errores inesperados -------------------------------------------------------
+
+
+@pytest.mark.parametrize("excepcion", [RuntimeError, ValueError, KeyError, ZeroDivisionError])
+def test_error_inesperado_da_500_error_interno_sin_el_detalle(bd, datos, monkeypatch, excepcion):
+    """Una excepción que nadie recoge llega como {codigo, mensaje}, sin la traza ni su texto.
+
+    Se fuerza haciendo fallar el service de recursos. El cliente de conftest
+    vuelve a lanzar los errores del servidor; este devuelve la respuesta 500,
+    como la vería el navegador.
+    """
+    detalle = "detalle-interno-que-no-debe-salir"
+
+    def fallar(*_args, **_kwargs):
+        raise excepcion(detalle)
+
+    monkeypatch.setattr(recursos_service, "listar_activos", fallar)
+    cabeceras = datos.cabeceras(datos.trabajador())
+
+    with TestClient(app, raise_server_exceptions=False) as cliente:
+        respuesta = cliente.get("/api/recursos", headers=cabeceras)
+
+    mensaje = comprobar_error(respuesta, 500, "ERROR_INTERNO")
+    assert mensaje == "Se ha producido un error inesperado."
+    assert detalle not in respuesta.text
+    assert "Traceback" not in respuesta.text
