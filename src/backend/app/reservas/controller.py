@@ -2,8 +2,10 @@ from datetime import date, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, Query, status
+from pydantic import AfterValidator
 
 from app.common import service as common_service
+from app.common.controller import IdEnRuta
 from app.reservas import service
 from app.reservas.model import (
     CrearReservaDTO,
@@ -43,16 +45,30 @@ _EJEMPLOS_CREAR = {
 }
 
 
+def _mes_existente(mes: str) -> str:
+    """Rechaza un mes con la forma correcta que no existe en el calendario, como 0000-01.
+
+    Se ejecuta después del patrón, así que mes ya tiene la forma AAAA-MM.
+    """
+    anio, numero_mes = (int(parte) for parte in mes.split("-"))
+    date(anio, numero_mes, 1)  # lanza ValueError si el año no existe
+    return mes
+
+
 # La ruta cuelga de /recursos, pero la ocupación es del módulo reservas.
 @router.get("/recursos/{id_recurso}/ocupacion", response_model=OcupacionDTO)
-def ocupacion(id_recurso: int, fecha: date) -> OcupacionDTO:
+def ocupacion(id_recurso: IdEnRuta, fecha: date) -> OcupacionDTO:
     return service.consultar_ocupacion(id_recurso, fecha)
 
 
 @router.get("/recursos/{id_recurso}/ocupacion/mes", response_model=OcupacionMesDTO)
 def ocupacion_mes(
-    id_recurso: int,
-    mes: Annotated[str, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$", examples=["2026-12"])],
+    id_recurso: IdEnRuta,
+    mes: Annotated[
+        str,
+        Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$", examples=["2026-12"]),
+        AfterValidator(_mes_existente),
+    ],
 ) -> OcupacionMesDTO:
     anio, numero_mes = (int(parte) for parte in mes.split("-"))
     return service.consultar_ocupacion_mes(id_recurso, anio, numero_mes)
@@ -77,17 +93,17 @@ def pendientes(_: Responsable) -> list[PendienteDTO]:
 
 
 @router.post("/reservas/{id_reserva}/aprobar", response_model=ReservaDTO)
-def aprobar(id_reserva: int, responsable: Responsable) -> ReservaDTO:
+def aprobar(id_reserva: IdEnRuta, responsable: Responsable) -> ReservaDTO:
     return service.aprobar(id_reserva, responsable)
 
 
 @router.post("/reservas/{id_reserva}/rechazar", response_model=ReservaDTO)
 def rechazar(
-    id_reserva: int, datos: RechazarReservaDTO, responsable: Responsable
+    id_reserva: IdEnRuta, datos: RechazarReservaDTO, responsable: Responsable
 ) -> ReservaDTO:
     return service.rechazar(id_reserva, datos.motivo, responsable)
 
 
 @router.post("/reservas/{id_reserva}/cancelar", response_model=ReservaDTO)
-def cancelar(id_reserva: int, usuario: UsuarioActual) -> ReservaDTO:
+def cancelar(id_reserva: IdEnRuta, usuario: UsuarioActual) -> ReservaDTO:
     return service.cancelar(id_reserva, usuario)

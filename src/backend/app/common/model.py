@@ -1,5 +1,9 @@
 from pydantic import BaseModel
 
+# El mayor id que cabe en un INTEGER de SQLite (64 bits con signo). Un id
+# mayor no puede existir y SQLite ni siquiera lo admite en una consulta.
+ID_MAXIMO = 2**63 - 1
+
 
 class SaludDTO(BaseModel):
     base_datos: bool

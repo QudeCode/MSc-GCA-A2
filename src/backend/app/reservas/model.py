@@ -1,12 +1,13 @@
 import enum
 from datetime import date, datetime, time
+from typing import Annotated
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel, Field
 from sqlalchemy import Date, DateTime, Enum, ForeignKey, String, Time
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.common.database import Base
-from app.common.model import Conflicto, NoEncontrado, NoValido, SinPermiso
+from app.common.model import ID_MAXIMO, Conflicto, NoEncontrado, NoValido, SinPermiso
 from app.recursos.model import Modalidad, TipoRecurso
 
 # --- Enumerados ------------------------------------------------------------
@@ -77,6 +78,16 @@ class OcupacionMesDTO(BaseModel):
     dias: list[DiaOcupacionDTO]
 
 
+def _sin_zona_horaria(hora: time) -> time:
+    """Las horas son siempre de Madrid: una hora con zona ("10:00+01:00") no es válida."""
+    if hora.tzinfo is not None:
+        raise ValueError("La hora no puede llevar zona horaria.")
+    return hora
+
+
+HoraSinZona = Annotated[time, AfterValidator(_sin_zona_horaria)]
+
+
 class CrearReservaDTO(BaseModel):
     """Cuerpo de POST /api/reservas. Las horas solo en las salas.
 
@@ -84,11 +95,11 @@ class CrearReservaDTO(BaseModel):
     comprueba el service, cada una con su propio error.
     """
 
-    recurso_id: int
+    recurso_id: Annotated[int, Field(le=ID_MAXIMO)]
     fecha: date
     motivo: str
-    hora_inicio: time | None = None
-    hora_fin: time | None = None
+    hora_inicio: HoraSinZona | None = None
+    hora_fin: HoraSinZona | None = None
 
 
 class ReservaDTO(BaseModel):

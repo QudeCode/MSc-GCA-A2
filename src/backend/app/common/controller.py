@@ -1,10 +1,13 @@
-from fastapi import APIRouter, FastAPI, Request, Response, status
+from typing import Annotated
+
+from fastapi import APIRouter, FastAPI, Path, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.common import service
 from app.common.model import (
+    ID_MAXIMO,
     Conflicto,
     ErrorDominio,
     ErrorDTO,
@@ -16,6 +19,10 @@ from app.common.model import (
 )
 
 router = APIRouter(prefix="/api")
+
+# Un id en la ruta. Uno mayor que ID_MAXIMO es un error de validación (422);
+# uno que cabe pero no existe lo resuelve el service (404).
+IdEnRuta = Annotated[int, Path(le=ID_MAXIMO)]
 
 
 @router.get("/salud", response_model=SaludDTO)
@@ -79,6 +86,10 @@ async def _error_validacion(_: Request, error: RequestValidationError) -> JSONRe
 
 
 async def _error_http(_: Request, error: StarletteHTTPException) -> JSONResponse:
+    if error.status_code == status.HTTP_400_BAD_REQUEST:
+        # FastAPI responde 400 cuando no puede leer el cuerpo (p. ej., UTF-8 no
+        # válido). Es un JSON no válido más, así que se trata igual.
+        return _respuesta_error(422, "VALIDACION", "El cuerpo de la petición no es un JSON válido.")
     if error.status_code == status.HTTP_404_NOT_FOUND:
         return _respuesta_error(404, "NO_ENCONTRADO", "El recurso solicitado no existe.")
     if error.status_code == status.HTTP_405_METHOD_NOT_ALLOWED:
