@@ -15,7 +15,18 @@ Qué hay hecho:
 - **Backend:** la aplicación FastAPI, la conexión a SQLite, un endpoint de salud, el script de datos iniciales, el inicio de sesión con JWT, la forma común de los errores, la consulta de recursos (lista con filtro por tipo y detalle), la ocupación de un recurso por día y por mes, la creación de reservas con sus reglas, la consulta de las reservas propias, y las pendientes, la aprobación, el rechazo y la cancelación.
 - **Frontend:** el proyecto Angular, con página de login, cabecera con el usuario conectado y cierre de sesión, la lista de recursos como página de inicio, con pestañas para filtrar por tipo, la página de cada recurso, con un calendario que marca en rojo los días ocupados, la ocupación del día elegido y el formulario para reservarlo, la página «Mis reservas», con la opción de cancelar, y la página «Pendientes», solo para responsables, para aprobar o rechazar.
 
-Están todos los requisitos funcionales de `docs/requisitos.md`. Quedan fuera los tests automáticos, que son de un trabajo posterior.
+- **Pruebas:** 124 unitarias y 374 de integración del backend (ver [Pruebas](#pruebas)).
+
+Están todos los requisitos funcionales de `docs/requisitos.md`.
+
+Las pruebas destaparon cuatro entradas que la API respondía con un error 500, o con `ERROR_INTERNO`, en vez de con un 422 `VALIDACION`. Ya están corregidas:
+
+- **Ids mayores que 2^63−1** (el mayor entero de SQLite) en la ruta o en `recurso_id`: SQLite no los admite y la consulta fallaba. Ahora se rechazan al validar la petición.
+- **Horas con zona horaria**, como `"10:00+01:00"`, al crear una reserva: al compararlas con las horas de apertura saltaba un error. Ahora se rechazan, porque todas las horas son de Madrid.
+- **Mes `0000-01`** en la ocupación del mes: cumplía el patrón, pero el año 0 no existe. Ahora se comprueba que el mes existe.
+- **Cuerpo con UTF-8 no válido**: llegaba como `ERROR_INTERNO`. Ahora se trata como un JSON no válido.
+
+Queda sin corregir el solape con peticiones simultáneas, que el enunciado asume como limitación (ver [Pruebas](#pruebas)).
 
 ## Arquitectura
 
@@ -190,12 +201,12 @@ Todos los errores tienen la misma forma, `{"codigo": "...", "mensaje": "..."}`. 
 | `RESERVA_NO_PENDIENTE` | 409 | Aprobar o rechazar una reserva que ya no está pendiente. |
 | `RESERVA_NO_CANCELABLE` | 409 | Cancelar una reserva rechazada o ya cancelada. |
 | `RESERVA_EMPEZADA` | 409 | Aprobar, rechazar o cancelar una reserva que ya ha empezado. |
-
-Si dos operaciones llegan a la vez sobre la misma reserva, gana la primera y la otra recibe `RESERVA_NO_PENDIENTE` o `RESERVA_NO_CANCELABLE`: el cambio de estado se comprueba y se hace en una sola sentencia.
 | `VALIDACION` | 422 | La petición no tiene la forma esperada. |
 | `NO_ENCONTRADO` | 404 | La ruta no existe. |
 | `METODO_NO_PERMITIDO` | 405 | La ruta no admite ese método. |
 | `ERROR_INTERNO` | 500 | Error no previsto. El detalle solo queda en el log del servidor. |
+
+Si dos operaciones llegan a la vez sobre la misma reserva, gana la primera y la otra recibe `RESERVA_NO_PENDIENTE` o `RESERVA_NO_CANCELABLE`: el cambio de estado se comprueba y se hace en una sola sentencia.
 
 ### Configuración
 
@@ -242,22 +253,94 @@ La cabecera enlaza a «Recursos», «Mis reservas» y, solo para los responsable
 
 Tras cada acción la lista se refresca, y si la API la rechaza se muestra su mensaje tal cual.
 
+## Pruebas
+
+Las pruebas son del backend, con pytest. El plan está en [`docs/pruebas.md`](docs/pruebas.md): qué se prueba, en qué nivel y por qué, las decisiones sobre los fallos encontrados y el estado final.
+
+| Nivel | Pruebas | Qué cubre |
+|---|---|---|
+| Unitario (`tests/unit/`) | 124 | Las reglas de los services, sin base de datos y con el reloj fijo: datos de una reserva, solapes, plazo y "ya empezada" al minuto, aprobar, rechazar y cancelar, tramos de ocupación, token y rol. |
+| Integración (`tests/integration/`) | 374 | La API de verdad, con el `TestClient` de FastAPI y una SQLite temporal por prueba: códigos HTTP y de error, sesión y permisos, estados, solapes, listas y su orden, ocupación, errores uniformes y valores límite raros en los parámetros. |
+
+Las pruebas de interfaz (`tests/e2e/`, con Playwright) aún no están hechas.
+
+No hace falta arrancar el backend ni el frontend: las pruebas levantan la API en el mismo proceso. Tampoco tocan `reservas.db`, porque cada prueba usa su propia base de datos temporal.
+
+### Requisitos e instalación
+
+Requisitos: Python 3.10 (`python3.10` en el `PATH`) y `bash`.
+
+Desde la raíz de un clon limpio:
+
+```bash
+bash scripts/instalar-pruebas.sh
+```
+
+El script crea el entorno virtual `src/backend/.venv` si no existe, instala `src/backend/requirements-dev.txt` (las dependencias de la aplicación más pytest, pytest-cov, httpx y Playwright) y descarga el Chromium de Playwright.
+
+### Ejecución
+
+Desde la raíz del repositorio:
+
+```bash
+cd src/backend
+source .venv/bin/activate
+
+# Todas
+pytest
+
+# Cada nivel
+pytest -m unit
+pytest -m integration
+```
+
+El resultado esperado es **497 pasadas y 1 fallo**.
+
+El fallo es a propósito: `test_peticiones_simultaneas_al_mismo_hueco_solo_crean_una`, en `tests/integration/reservas_test.py`, lanza 8 reservas del mismo hueco a la vez y se crean las 8 en vez de 1. El enunciado asume que el solape no está garantizado ante peticiones simultáneas, y la prueba se deja en rojo, sin marcarla como fallo esperado, como evidencia de esa limitación. Más detalle en ["Limitaciones" de `docs/pruebas.md`](docs/pruebas.md#limitaciones).
+
+### Cobertura
+
+Con el entorno activado, desde `src/backend`:
+
+```bash
+pytest -m "unit or integration" --cov=app --cov-branch --cov-report=term-missing --cov-report=html
+```
+
+La cobertura con ramas es del **98 %**. La tabla sale en la terminal, con las líneas que faltan, y el informe HTML queda en `src/backend/htmlcov/index.html`:
+
+```bash
+open htmlcov/index.html       # macOS
+xdg-open htmlcov/index.html   # Linux
+```
+
+`seed.py` no se mide (ver `src/backend/.coveragerc`), porque está fuera del plan de pruebas. Lo poco que queda sin cubrir, y por qué no merece una prueba, está en el apartado "Estado" de `docs/pruebas.md`.
+
 ## Estructura
 
 ```
 .
-├── docs/                     # enunciado, requisitos y diagramas
+├── docs/                     # enunciado, requisitos, diagramas y plan de pruebas (pruebas.md)
+├── scripts/
+│   └── instalar-pruebas.sh   # entorno de pruebas: dependencias y Chromium de Playwright
 └── src/
     ├── backend/
     │   ├── requirements.txt
-    │   └── app/
-    │       ├── main.py       # aplicación FastAPI; crea las tablas al arrancar
-    │       ├── seed.py       # datos iniciales (python -m app.seed)
-    │       ├── entidades.py  # registra todas las entidades para crear las tablas
-    │       ├── common/       # base de datos, endpoint de salud y errores comunes
-    │       ├── usuarios/     # entidad Usuario, inicio de sesión y control de rol
-    │       ├── recursos/     # entidades Recurso, Sala, Vehiculo y Equipo, y su consulta
-    │       └── reservas/     # entidad Reserva, ocupación, crear y consultar las propias
+    │   ├── requirements-dev.txt  # dependencias de las pruebas
+    │   ├── pytest.ini            # configuración de pytest y marcadores por nivel
+    │   ├── .coveragerc           # configuración de la cobertura (excluye seed.py)
+    │   ├── app/
+    │   │   ├── main.py       # aplicación FastAPI; crea las tablas al arrancar
+    │   │   ├── seed.py       # datos iniciales (python -m app.seed)
+    │   │   ├── entidades.py  # registra todas las entidades para crear las tablas
+    │   │   ├── common/       # base de datos, endpoint de salud y errores comunes
+    │   │   ├── usuarios/     # entidad Usuario, inicio de sesión y control de rol
+    │   │   ├── recursos/     # entidades Recurso, Sala, Vehiculo y Equipo, y su consulta
+    │   │   └── reservas/     # entidad Reserva, ocupación, crear y consultar las propias
+    │   └── tests/
+    │       ├── conftest.py   # base de datos temporal, reloj fijo, datos de prueba y cliente de la API
+    │       ├── unit/         # reglas de los services, sin base de datos (*_test.py)
+    │       ├── integration/  # la API con base de datos; conftest.py con comprobar_error y comprobar_ok
+    │       └── e2e/          # pruebas de interfaz con Playwright (aún vacía)
     └── frontend/             # proyecto Angular 22
         ├── package.json
         ├── angular.json
