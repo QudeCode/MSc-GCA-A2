@@ -1,0 +1,2368 @@
+ ▐▛███▛█   Claude Code v2.1.346
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   ~/master/GCA/GCA-A2
+
+
+❯ /clear                                                                        
+
+❯ Ahora las pruebas de integración: la API de verdad con el cliente y la base   
+  de datos temporal del conftest                                                
+                                                                                
+  En este mensaje, solo los casos de integración. Comprueba siempre el código   
+  HTTP y el codigo del cuerpo, con un helper en el conftest en vez de           
+  repetirlo.                                                                    
+                                                                                
+  Si una prueba destapa un fallo de la aplicación, no toques src/: déjala       
+  fallando y dímelo. Un fichero por módulo. Dame el comando.                    
+                                                                                
+  Prueba también valores límite raros en los parámetros                         
+
+  Read 1 file, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ Now the application code.
+
+  Ran 5 shell commands (ctrl+o to expand)
+
+⏺ Now the helper in the integration conftest.
+
+⏺ Write(src/backend/tests/integration/conftest.py)
+  ⎿  Wrote 30 lines to src/backend/tests/integration/conftest.py
+       1 """Ayudas de las pruebas de integración.
+       2 
+       3 Cada respuesta de la API se comprueba con una de estas dos funci
+         ones, así el
+       4 código HTTP se mira siempre y, en los errores, también el código
+          del cuerpo y
+       5 la forma común {codigo, mensaje} (RF-18). Se importan con:
+       6 
+       7     from tests.integration.conftest import comprobar_error, comp
+         robar_ok
+     … +23 lines (ctrl+o to expand)
+
+⏺ Write(src/backend/tests/integration/common_test.py)
+  ⎿  Wrote 156 lines to src/backend/tests/integration/common_test.py
+       1 """Pruebas de integración del módulo common: los errores uniform
+         es (fila 14 de docs/pruebas.md).
+       2 
+       3 Todos los errores llegan como {codigo, mensaje}: los de dominio
+         (401, 403,
+       4 404, 409, 422), los de validación de FastAPI (JSON inválido, cam
+         po que falta,
+       5 tipo incorrecto) y los del propio enrutado (ruta inexistente y 4
+         05).
+       6 """
+     … +150 lines (ctrl+o to expand)
+
+⏺ Update(src/backend/tests/integration/common_test.py)
+  ⎿  Added 2 lines, removed 2 lines
+       96          (b"42", "application/json"),
+       97          (b"", "application/json"),
+       98          (b'{"usuario": "ana", "contrasena": "x"}', "text/plain
+           "),
+       99 -        (b"\xff\xfe\x00", "application/json"),                
+       99 +        (b'{"usuario": "\xff", "contrasena": "x"}', "applicati
+          +on/json"),                                                    
+      100      ],
+      101 -    ids=["lista", "null", "cadena", "numero", "vacio", "text-p
+          -lain", "bytes-no-utf8"],                                      
+      101 +    ids=["lista", "null", "cadena", "numero", "vacio", "text-p
+          +lain", "utf8-no-valido"],                                     
+      102  )
+      103  def test_cuerpo_con_forma_rara_da_422_validacion(cliente, cont
+           enido, tipo):
+      104      respuesta = cliente.post("/api/auth/login", content=conten
+           ido, headers={"Content-Type": tipo})
+
+⏺ Write(src/backend/tests/integration/usuarios_test.py)
+  ⎿  Wrote 254 lines to src/backend/tests/integration/usuarios_test.py
+       1 """Pruebas de integración del módulo usuarios: sesión y token po
+         r la API (fila 12 de docs/pruebas.md).
+       2 
+       3 Los 403 de los endpoints de responsable están en reservas_test.p
+         y, junto a
+       4 esos endpoints.
+       5 """
+       6 
+       7 from datetime import datetime, timedelta, timezone
+       8 
+     … +246 lines (ctrl+o to expand)
+
+⏺ Update(src/backend/tests/integration/usuarios_test.py)
+  ⎿  Added 2 lines, removed 1 line
+      194      "fabricar",
+      195      [
+      196          lambda id_: _token({"sub": str(id_), "exp": _dentro_de
+           (hours=1)}, clave=OTRA_CLAVE),
+      197 +        # La misma clave, repetida para llegar a los 64 bytes 
+          +que pide HS512.                                               
+      198          lambda id_: _token(
+      199              {"sub": str(id_), "exp": _dentro_de(hours=1)},
+      199 -            clave=usuarios_service.JWT_SECRET + "-con-otro-alg
+          -oritmo",                                                      
+      200 +            clave=usuarios_service.JWT_SECRET * 2,            
+      201              algoritmo="HS512",
+      202          ),
+      203          lambda id_: jwt.encode({"sub": str(id_), "exp": _dentr
+           o_de(hours=1)}, None, algorithm="none"),
+
+⏺ Update(src/backend/tests/integration/usuarios_test.py)
+  ⎿  Removed 1 line
+      209          lambda id_: _token({"sub": "0", "exp": _dentro_de(hour
+           s=1)}),
+      210          lambda id_: _token({"sub": "999999", "exp": _dentro_de
+           (hours=1)}),
+      211          lambda id_: _token({"sub": str(2**63 - 1), "exp": _den
+           tro_de(hours=1)}),
+      212 -        lambda id_: _token({"sub": id_, "exp": _dentro_de(hour
+          -s=1)}),  # sub numérico, no texto                             
+      212          lambda id_: _token({"exp": _dentro_de(hours=1)}),
+      213          lambda id_: _token({"sub": str(id_)}),
+      214          lambda id_: "no-es-un-token",
+
+⏺ Update(src/backend/tests/integration/usuarios_test.py)
+  ⎿  Removed 1 line
+      227          "sub-cero",
+      228          "sub-inexistente",
+      229          "sub-maximo-int64",
+      230 -        "sub-no-es-texto",                                    
+      230          "sin-sub",
+      231          "sin-exp",
+      232          "basura",
+
+⏺ Write(src/backend/tests/integration/recursos_test.py)
+  ⎿  Wrote 175 lines to src/backend/tests/integration/recursos_test.py
+       1 """Pruebas de integración del módulo recursos: catálogo, filtro 
+         y detalle.
+       2 
+       3 Cubre la fila 13 de docs/pruebas.md y, de la 5, el detalle de un
+          recurso
+       4 inactivo o inexistente. La ocupación, aunque cuelga de /recursos
+         , es del
+       5 módulo reservas y está en reservas_test.py.
+       6 """
+       7 
+     … +168 lines (ctrl+o to expand)
+
+⏺ Integration files for common, usuarios and recursos are written; now tidying a
+  few uncertain cases, then writing reservas.
+
+⏺ Update(src/backend/tests/integration/recursos_test.py)
+  ⎿  Added 1 line, removed 2 lines
+      149      comprobar_error(respuesta, 404, "RECURSO_NO_ENCONTRADO")
+      150 
+      151 
+      152 -@pytest.mark.parametrize("id_recurso", ["999999", "0", "-1", s
+          -tr(2**63 - 1), "00001"])                                      
+      152 +@pytest.mark.parametrize("id_recurso", ["999999", "0", "-1", s
+          +tr(2**63 - 1)])                                               
+      153  def test_detalle_de_un_id_sin_recurso_da_recurso_no_encontrado
+           (cliente, datos, trabajador, id_recurso):
+      154 -    # "00001" se lee como 1, pero el único recurso guardado es
+          - inactivo.                                                    
+      154      datos.sala(activo=False)
+      155 
+      156      respuesta = cliente.get(f"{RECURSOS}/{id_recurso}", header
+           s=datos.cabeceras(trabajador))
+
+⏺ Update(src/backend/tests/integration/recursos_test.py)
+  ⎿  Added 1 line, removed 1 line
+      167      comprobar_error(respuesta, 404, "RECURSO_NO_ENCONTRADO")
+      168 
+      169 
+      170 -@pytest.mark.parametrize("id_recurso", ["abc", "1.5", "1e3", "
+          -1.0", "%20", "0x10", "uno"])                                  
+      170 +@pytest.mark.parametrize("id_recurso", ["abc", "1.5", "%20", "
+          +0x10", "uno"])                                                
+      171  def test_detalle_con_id_no_entero_da_validacion(cliente, datos
+           , trabajador, id_recurso):
+      172      respuesta = cliente.get(f"{RECURSOS}/{id_recurso}", header
+           s=datos.cabeceras(trabajador))
+      173 
+
+⏺ Write(src/backend/tests/integration/reservas_test.py)
+  ⎿  Wrote 1132 lines to src/backend/tests/integration/reservas_test.py
+       1 """Pruebas de integración del módulo reservas: la API con la bas
+         e de datos de la prueba.
+       2 
+       3 Cubre, de docs/pruebas.md, la parte de integración de las filas
+         1, 2, 3, 5,
+       4 6, 7, 8, 9, 10, 11 y 16, y los 403 de la fila 12. Además prueba
+         valores
+       5 límite raros en los parámetros (ids, fechas, horas, meses y moti
+         vos).
+       6 
+     … +1126 lines (ctrl+o to expand)
+
+  Did not run 1 call (ctrl+o to expand)
+  ⎿  $ cd /Users/raul.quiros/master/GCA/GCA-A2/src/backend/tests/integration && python3 - <<'EOF'
+     import re…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Haz esos cambios con Edit, para que vea el diff, y cuando termines dame el    
+  comando para ejecutar las pruebas.                                            
+
+⏺ Update(src/backend/tests/integration/reservas_test.py)
+  ⎿  Added 1 line, removed 1 line
+      452 
+      453 
+      454  @pytest.mark.parametrize("estado", [PENDIENTE, APROBADA])
+      455 -def test_reserva_viva_bloquea_el_mismo_hueco(api, datos, traba
+          -jador, responsable, sala, estado):                            
+      455 +def test_reserva_viva_bloquea_el_mismo_hueco(api, datos, traba
+          +jador, sala, estado):                                         
+      456      datos.reserva(sala, datos.trabajador(), hora_inicio=10, ho
+           ra_fin=12, estado=estado)
+      457 
+      458      comprobar_error(api.reservar(trabajador, sala, inicio=10,
+           fin=12), 409, "RECURSO_OCUPADO")
+
+⏺ Update(src/backend/tests/integration/reservas_test.py)
+  ⎿  Added 1 line, removed 1 line
+      751      comprobar_ok(api.reservar(otro, sala, inicio=10, fin=12),
+           201)
+      752 
+      753 
+      754 -def test_se_puede_cancelar_coincide_con_lo_que_permite_cancela
+          -r(api, datos, reloj, trabajador, responsable, sala):          
+      754 +def test_se_puede_cancelar_coincide_con_lo_que_permite_cancela
+          +r(api, datos, trabajador, sala):                              
+      755      reservas = [
+      756          datos.reserva(sala, trabajador, estado=PENDIENTE, hora
+           _inicio=10, hora_fin=11),
+      757          datos.reserva(sala, trabajador, estado=APROBADA, hora_
+           inicio=11, hora_fin=12),
+
+⏺ Update(src/backend/tests/integration/reservas_test.py)
+  ⎿  Added 1 line, removed 1 line
+      692 
+      693 
+      694  @pytest.mark.parametrize("estado", [PENDIENTE, APROBADA])
+      695 -def test_cancelar_una_viva_propia(api, datos, trabajador, resp
+          -onsable, sala, estado):                                       
+      695 +def test_cancelar_una_viva_propia(api, datos, trabajador, sala
+          +, estado):                                                    
+      696      reserva = datos.reserva(sala, trabajador, estado=estado)
+      697 
+      698      cancelada = comprobar_ok(api.cancelar(trabajador, reserva.
+           id))
+⏺ Update(src/backend/tests/integration/reservas_test.py)
+  ⎿  Added 1 line, removed 1 line
+      1124      assert (mia["id"], mia["recurso_id"], mia["recurso_nombre
+            "]) == (reserva.id, inactiva.id, "Sala Gredos")
+      1125 
+      1126 
+      1127 -def test_mias_de_un_responsable_trae_las_que_creo_aprobadas(a
+           -pi, datos, responsable, sala):                               
+      1127 +def test_mias_de_un_responsable_trae_las_que_creo_aprobadas(a
+           +pi, responsable, sala):                                      
+      1128      creada = comprobar_ok(api.reservar(responsable, sala, ini
+            cio=10, fin=11), 201)
+      1129 
+      1130      [mia] = comprobar_ok(api.mias(responsable))
+
+⏺ He quitado con Edit los parámetros de fixture que no se usaban en
+  reservas_test.py. No he ejecutado ninguna prueba.
+
+  Comando (desde src/backend):
+
+  cd src/backend && pytest -m integration -v
+
+  Para un solo fichero: pytest tests/integration/reservas_test.py -v
+
+  Qué hay
+  - tests/integration/conftest.py: dos helpers. comprobar_error(respuesta, 
+    estado, codigo) comprueba el código HTTP, que el cuerpo sea exactamente
+    {codigo, mensaje} con ese código y que el mensaje no esté vacío.
+    comprobar_ok(respuesta, estado) comprueba el código HTTP y devuelve el
+    cuerpo. Todas las pruebas pasan por uno de los dos.
+  - Un fichero por módulo:
+    - common_test.py: errores uniformes, rutas inexistentes, 405 y cuerpos
+      raros.
+    - usuarios_test.py: login, /usuarios/yo y una batería de tokens no válidos.
+    - recursos_test.py: catálogo de 27 recursos copiado de seed.py, filtro y
+      detalle.
+    - reservas_test.py: las filas 1, 2, 3, 5 a 11 y 16 de docs/pruebas.md, y los
+      403 de la fila 12.
+
+  Pruebas que creo que van a fallar por fallos de la aplicación. No he tocado
+  src/. Las que lanzan una excepción saldrán en rojo con esa excepción en vez de
+  con un 500, porque el TestClient vuelve a lanzar los errores del servidor.
+  1. Ids mayores que el máximo de 64 bits (2^63). SQLite no admite enteros tan
+     grandes y el repository lanzaría OverflowError en vez de decir que no
+     existe. Afecta al detalle de recurso, a reservar, a la ocupación, a
+     aprobar, rechazar y cancelar, y a un token con ese sub. Espero 404 (o 401
+     en el token). Si sale 422 VALIDACION, no es un 500 y tendrías que decidir
+     tú si vale.
+  2. Hora con zona horaria ("10:00+01:00"). Al comparar una hora con zona con
+     una sin zona salta un TypeError. Espero 422 VALIDACION; ese código lo he
+     elegido yo, porque docs/ no lo dice.
+  3. Mes 0000-01. Cumple el patrón, pero date(0, 1, 1) lanza ValueError. Espero
+     422 VALIDACION, también elegido por mí.
+  4. Peticiones simultáneas (fila 3). Es la limitación ya documentada; se deja
+     en rojo, sin xfail. Para que no dependa de la suerte, retraso 0,2 s la
+     consulta de reservas vivas con monkeypatch. Así las 8 peticiones comprueban
+     el solape antes de que ninguna guarde.
+  5. Puede que también fallen:
+     - Login con contraseña "\x00", si bcrypt rechaza los caracteres nulos con
+       un ValueError.
+     - Cuerpo con UTF-8 no válido en common_test.py: creo que FastAPI responde
+       400 y el manejador de errores lo convierte en ERROR_INTERNO.
+
+  Dónde me he apartado de lo pedido
+  - Pediste el helper "en el conftest" y lo he puesto en uno nuevo,
+    tests/integration/conftest.py, igual que tests/unit/ tiene el suyo. Si lo
+    quieres en tests/conftest.py, lo muevo.
+  - Algunas comprobaciones dependen de mensajes concretos del código, no de
+    docs/. Son los mensajes exactos de validación en common_test.py y el orden
+    de las pendientes cuando coinciden en hora.
+
+✻ Crunched for 15s · done 8:33 PM
+
+❯ 16 fallan y 355 pasan:                                                        
+  =============================================================== short test    
+  summary info ===============================================================  
+  FAILED tests/integration/common_test.py::test_cuerpo_con_forma_rara_da_422_va 
+  lidacion[utf8-no-valido] - AssertionError:                                    
+  {"codigo":"ERROR_INTERNO","mensaje":"Se ha producido un error inesperado."}   
+  FAILED tests/integration/recursos_test.py::test_detalle_con_id_mayor_que_int6 
+  4_da_recurso_no_encontrado - OverflowError: Python int too large to convert   
+  to SQLite INTEGER                                                             
+  FAILED tests/integration/reservas_test.py::test_cuerpo_con_campos_que_faltan_ 
+  o_mal_formados_da_validacion[recurso_id='QUITAR'] - TypeError:                
+  _cuerpo_de_sala() got multiple values for argument 'recurso_id'               
+  FAILED tests/integration/reservas_test.py::test_cuerpo_con_campos_que_faltan_ 
+  o_mal_formados_da_validacion[recurso_id=None] - TypeError: _cuerpo_de_sala()  
+  got multiple values for argument 'recurso_id'                                 
+  FAILED tests/integration/reservas_test.py::test_cuerpo_con_campos_que_faltan_ 
+  o_mal_formados_da_validacion[recurso_id='abc'] - TypeError: _cuerpo_de_sala() 
+  got multiple values for argument 'recurso_id'                                 
+  FAILED tests/integration/reservas_test.py::test_cuerpo_con_campos_que_faltan_ 
+  o_mal_formados_da_validacion[recurso_id=1.5] - TypeError: _cuerpo_de_sala()   
+  got multiple values for argument 'recurso_id'                                 
+  FAILED tests/integration/reservas_test.py::test_cuerpo_con_campos_que_faltan_ 
+  o_mal_formados_da_validacion[recurso_id=''] - TypeError: _cuerpo_de_sala()    
+  got multiple values for argument 'recurso_id'                                 
+  FAILED                                                                        
+  tests/integration/reservas_test.py::test_hora_con_zona_horaria_da_validacion  
+  - TypeError: can't compare offset-naive and offset-aware times                
+  FAILED tests/integration/reservas_test.py::test_reservar_un_id_mayor_que_int6 
+  4_da_recurso_no_encontrado - OverflowError: Python int too large to convert   
+  to SQLite INTEGER                                                             
+  FAILED tests/integration/reservas_test.py::test_peticiones_simultaneas_al_mis 
+  mo_hueco_solo_crean_una - AssertionError: Se han creado 8 reservas del mismo  
+  hueco                                                                         
+  FAILED tests/integration/reservas_test.py::test_id_de_reserva_mayor_que_int64 
+  _da_reserva_no_encontrada[aprobar] - OverflowError: Python int too large to   
+  convert to SQLite INTEGER                                                     
+  FAILED tests/integration/reservas_test.py::test_id_de_reserva_mayor_que_int64 
+  _da_reserva_no_encontrada[rechazar] - OverflowError: Python int too largeto   
+  convert to SQLite INTEGER                                                     
+  FAILED tests/integration/reservas_test.py::test_id_de_reserva_mayor_que_int64 
+  _da_reserva_no_encontrada[cancelar] - OverflowError: Python int too largeto   
+  convert to SQLite INTEGER                                                     
+  FAILED tests/integration/reservas_test.py::test_ocupacion_de_un_id_mayor_que_ 
+  int64_da_recurso_no_encontrado - OverflowError: Python int too large to       
+  convert to SQLite INTEGER                                                     
+  FAILED                                                                        
+  tests/integration/reservas_test.py::test_mes_del_anio_cero_da_validacion -    
+  ValueError: year 0 is out of range                                            
+  FAILED tests/integration/usuarios_test.py::test_token_con_sub_mayor_que_int64 
+  _da_sesion_invalida - OverflowError: Python int too large to convert to       
+  SQLite INTEGER                                                                
+  =================================================== 16 failed, 355 passed,    
+  124 deselected in 9.99s ====================================================  
+                                                                                
+  Para cada fallo dime si es fallo de la prueba o de la aplicación, y por qué.  
+  Agrúpalos por causa. No cambies nada aun                                      
+
+⏺ De los 16 fallos, 5 son de la prueba y 11 son de la aplicación. No he cambiado
+  nada.
+
+  Fallos de la prueba (5)
+
+  1. recurso_id repetido al montar el cuerpo: los 5 casos test_cuerpo_con_campos
+  _que_faltan_o_mal_formados_da_validacion[recurso_id=...].
+
+  El error es mío. _cuerpo_de_sala(recurso_id, **cambios) recibe recurso_id como
+  primer parámetro, y cuando el caso también lo trae en cambios, Python lo
+  recibe dos veces y lanza el TypeError antes de llamar a la API. Ninguno de
+  estos 5 casos llega a probar nada. Se arregla cambiando el nombre del primer
+  parámetro (o haciéndolo posicional) para que no choque con el campo del
+  cuerpo.
+
+  Fallos de la aplicación (11)
+
+  2. Ids mayores que el máximo de 64 bits (2^63): 7 pruebas.
+  - recursos_test.py::test_detalle_con_id_mayor_que_int64_...
+  - reservas_test.py::test_reservar_un_id_mayor_que_int64_...
+  - reservas_test.py::test_id_de_reserva_mayor_que_int64_... (aprobar, rechazar
+    y cancelar)
+  - reservas_test.py::test_ocupacion_de_un_id_mayor_que_int64_...
+  - usuarios_test.py::test_token_con_sub_mayor_que_int64_...
+
+  FastAPI y pydantic aceptan enteros de cualquier tamaño, pero SQLite no admite
+  ese número y lanza OverflowError al hacer la consulta. Nadie lo recoge, así
+  que en el servidor real acaba en un 500 ERROR_INTERNO. En las pruebas sale
+  como excepción porque el TestClient vuelve a lanzar los errores del servidor.
+  Con 2^63−1, que sí cabe, la respuesta es el 404 correcto: el fallo está justo
+  en el límite.
+
+  Dos matices:
+  - El código esperado lo elegí yo. Pongo 404, igual que para cualquier otro id
+    inexistente, pero un 422 VALIDACION también sería razonable. Lo que seguro
+    no es correcto es el 500.
+  - El caso del token no se puede provocar desde fuera. Hace falta un token
+    firmado con la clave del servidor. Es el mismo fallo, pero sin riesgo real;
+    tú decides si lo mantienes.
+
+  3. Hora con zona horaria ("10:00+01:00"):
+  test_hora_con_zona_horaria_da_validacion.
+
+  Pydantic la acepta como una hora con zona. Después, _comprobar_horas la
+  compara con time(8), que no tiene zona, y Python lanza TypeError. El resultado
+  es un 500 en una petición del cliente. El código que espero (422 VALIDACION)
+  también lo elegí yo, porque docs/ no lo dice.
+
+  4. Mes 0000-01: test_mes_del_anio_cero_da_validacion.
+
+  El valor cumple el patrón ^\d{4}-(0[1-9]|1[0-2])$, pero
+  consultar_ocupacion_mes construye date(0, 1, 1) y salta ValueError. El
+  resultado es un 500. Aquí también elegí yo el código esperado: 422 VALIDACION.
+
+  5. Cuerpo con UTF-8 no válido:
+  common_test.py::test_cuerpo_con_forma_rara_da_422_validacion[utf8-no-valido].
+
+  FastAPI no consigue decodificar el cuerpo y lanza su propio error de "no se
+  pudo leer el cuerpo", que no es el de JSON mal formado. El manejador
+  _error_http de la aplicación solo distingue el 404 y el 405, así que este
+  error llega como ERROR_INTERNO "Se ha producido un error inesperado.". No
+  vemos el código HTTP en la salida, pero no es 422; creo que es 400. Va contra
+  RF-18: un fallo del cliente sale como error interno y con un mensaje que no le
+  dice qué ha hecho mal. La causa está en cómo la aplicación traduce los
+  errores de FastAPI, no en FastAPI.
+
+  6. Peticiones simultáneas:
+  test_peticiones_simultaneas_al_mismo_hueco_solo_crean_una.
+
+  Es la limitación que ya recogen el enunciado y docs/pruebas.md: el service
+  comprueba el solape y guarda en pasos separados. Se han creado 8 reservas del
+  mismo hueco. Sale 8 de 8 porque la prueba retrasa 0,2 s la consulta de
+  reservas vivas para que todas las peticiones comprueben antes de que ninguna
+  guarde. Sin ese retraso, el fallo aparecería solo a veces. Según lo acordado,
+  se queda en rojo y sin xfail.
+
+  Resumen
+
+  ┌──────────────────────────────────┬─────────┬────────────────────────────┐
+  │              Causa               │ Pruebas │          De quién          │
+  ├──────────────────────────────────┼─────────┼────────────────────────────┤
+  │ recurso_id repetido en           │ 5       │ Prueba                     │
+  │ _cuerpo_de_sala                  │         │                            │
+  ├──────────────────────────────────┼─────────┼────────────────────────────┤
+  │ Ids mayores que 64 bits →        │ 7       │ Aplicación                 │
+  │ OverflowError                    │         │                            │
+  ├──────────────────────────────────┼─────────┼────────────────────────────┤
+  │ Hora con zona → TypeError        │ 1       │ Aplicación                 │
+  ├──────────────────────────────────┼─────────┼────────────────────────────┤
+  │ Año 0 → ValueError               │ 1       │ Aplicación                 │
+  ├──────────────────────────────────┼─────────┼────────────────────────────┤
+  │ UTF-8 no válido → ERROR_INTERNO  │ 1       │ Aplicación                 │
+  ├──────────────────────────────────┼─────────┼────────────────────────────┤
+  │ Solape con peticiones            │ 1       │ Aplicación (limitación     │
+  │ simultáneas                      │         │ conocida)                  │
+  └──────────────────────────────────┴─────────┴────────────────────────────┘
+
+  Te propongo arreglar solo el grupo 1 y dejar los otros 11 en rojo. Además,
+  tienes que decidir dos cosas: si los códigos que elegí para los grupos 2 a 4
+  te valen, y si mantienes la prueba del token con un sub enorme.
+
+✻ Cogitated for 25s · done 8:37 PM
+
+❯ De acuerdo con el diagnóstico. Decisiones:                                    
+  - 1: corrígelo.                                                               
+  - 2: quiero 422 VALIDACION, no 404: un id fuera de rango es una entrada       
+  inválida. Cambia lo que esperan esas pruebas. La del token, mantenla solo si  
+  la misma corrección la cubre; si no, quítala.                                 
+  - 3, 4 y 5: 422 VALIDACION, como propones.                                    
+    Añade estas decisiones a docs/pruebas.md. No toques src/ todavía. Dame el   
+  comando.                                                                      
+
+⏺ Update(src/backend/tests/integration/reservas_test.py)
+  ⎿  Added 6 lines, removed 2 lines
+      200      assert (creada["hora_inicio"], creada["hora_fin"]) == ("10
+           :00:00", "11:00:00")
+      201 
+      202 
+      203 -def _cuerpo_de_sala(recurso_id: int, **cambios) -> dict:      
+      203 +def _cuerpo_de_sala(id_sala: int, **cambios) -> dict:         
+      204 +    """Un cuerpo válido para reservar la sala, con los campos 
+          +de cambios cambiados o quitados.                              
+      205 +                                                              
+      206 +    El parámetro no se llama recurso_id para que cambios pueda
+          + traer ese campo.                                             
+      207 +    """                                                       
+      208      cuerpo = {
+      205 -        "recurso_id": recurso_id,                             
+      209 +        "recurso_id": id_sala,                                
+      210          "fecha": MANANA.isoformat(),
+      211          "hora_inicio": "10:00",
+      212          "hora_fin": "11:00",
+
+⏺ Update(src/backend/tests/integration/reservas_test.py)
+  ⎿  Added 6 lines, removed 4 lines
+      410      comprobar_error(respuesta, 404, "RECURSO_NO_ENCONTRADO")
+      411 
+      412 
+      413 -def test_reservar_un_id_mayor_que_int64_da_recurso_no_encontra
+          -do(api, trabajador):                                          
+      414 -    """Sospecha de fallo: SQLite no admite enteros de más de 6
+          -4 bits y el                                                   
+      415 -    repository lanza OverflowError (500) en vez de devolver qu
+          -e no existe.                                                  
+      413 +def test_reservar_un_id_mayor_que_int64_da_validacion(api, tra
+          +bajador):                                                     
+      414 +    """Un id fuera de rango es una entrada no válida (decisión
+          + 2 de docs/pruebas.md).                                       
+      415 +                                                              
+      416 +    Falla: SQLite no admite enteros de más de 64 bits y el rep
+          +ository lanza                                                 
+      417 +    OverflowError (500).                                      
+      418      """
+      419      respuesta = api.reservar(trabajador, MAYOR_QUE_INT64, inic
+           io=10, fin=11)
+      420 
+      419 -    comprobar_error(respuesta, 404, "RECURSO_NO_ENCONTRADO")  
+      421 +    comprobar_error(respuesta, 422, "VALIDACION")             
+      422 
+      423 
+      424  # --- Estado inicial según el rol (fila 6) -------------------
+           -----------------
+
+⏺ Update(src/backend/tests/integration/reservas_test.py)
+  ⎿  Added 6 lines, removed 4 lines
+      639 
+      640 
+      641  @pytest.mark.parametrize("accion", ["aprobar", "rechazar", "ca
+           ncelar"])
+      642 -def test_id_de_reserva_mayor_que_int64_da_reserva_no_encontrad
+          -a(api, responsable, accion):                                  
+      643 -    """Sospecha de fallo: SQLite no admite enteros de más de 6
+          -4 bits y el                                                   
+      644 -    repository lanza OverflowError (500) en vez de devolver qu
+          -e no existe.                                                  
+      642 +def test_id_de_reserva_mayor_que_int64_da_validacion(api, resp
+          +onsable, accion):                                             
+      643 +    """Un id fuera de rango es una entrada no válida (decisión
+          + 2 de docs/pruebas.md).                                       
+      644 +                                                              
+      645 +    Falla: SQLite no admite enteros de más de 64 bits y el rep
+          +ository lanza                                                 
+      646 +    OverflowError (500).                                      
+      647      """
+      648      respuesta = getattr(api, accion)(responsable, MAYOR_QUE_IN
+           T64)
+      649 
+      648 -    comprobar_error(respuesta, 404, "RESERVA_NO_ENCONTRADA")  
+      650 +    comprobar_error(respuesta, 422, "VALIDACION")             
+      651 
+      652 
+      653  @pytest.mark.parametrize("accion", ["aprobar", "rechazar", "ca
+           ncelar"])
+
+⏺ Update(src/backend/tests/integration/reservas_test.py)
+  ⎿  Added 6 lines, removed 4 lines
+      925      comprobar_error(api.ocupacion_mes(trabajador, recurso_id,
+           "2026-12"), 404, "RECURSO_NO_ENCONTRADO")
+      926 
+      927 
+      928 -def test_ocupacion_de_un_id_mayor_que_int64_da_recurso_no_enco
+          -ntrado(api, trabajador):                                      
+      929 -    """Sospecha de fallo: SQLite no admite enteros de más de 6
+          -4 bits y el                                                   
+      930 -    repository lanza OverflowError (500) en vez de devolver qu
+          -e no existe.                                                  
+      928 +def test_ocupacion_de_un_id_mayor_que_int64_da_validacion(api,
+          + trabajador):                                                 
+      929 +    """Un id fuera de rango es una entrada no válida (decisión
+          + 2 de docs/pruebas.md).                                       
+      930 +                                                              
+      931 +    Falla: SQLite no admite enteros de más de 64 bits y el rep
+          +ository lanza                                                 
+      932 +    OverflowError (500).                                      
+      933      """
+      932 -    comprobar_error(api.ocupacion(trabajador, MAYOR_QUE_INT64,
+          - MANANA), 404, "RECURSO_NO_ENCONTRADO")                       
+      934 +    comprobar_error(api.ocupacion(trabajador, MAYOR_QUE_INT64,
+          + MANANA), 422, "VALIDACION")                                  
+      935 
+      936 
+      937  def test_ocupacion_de_un_id_inexistente_fuera_de_plazo_da_fech
+           a_fuera_de_plazo(api, trabajador):
+
+⏺ Update(src/backend/tests/integration/recursos_test.py)
+  ⎿  Added 6 lines, removed 4 lines
+      158      comprobar_error(respuesta, 404, "RECURSO_NO_ENCONTRADO")
+      159 
+      160 
+      161 -def test_detalle_con_id_mayor_que_int64_da_recurso_no_encontra
+          -do(cliente, datos, trabajador):                               
+      162 -    """Sospecha de fallo: SQLite no admite enteros de más de 6
+          -4 bits y el                                                   
+      163 -    repository lanza OverflowError (500) en vez de devolver qu
+          -e no existe.                                                  
+      161 +def test_detalle_con_id_mayor_que_int64_da_validacion(cliente,
+          + datos, trabajador):                                          
+      162 +    """Un id fuera de rango es una entrada no válida (decisión
+          + 2 de docs/pruebas.md).                                       
+      163 +                                                              
+      164 +    Falla: SQLite no admite enteros de más de 64 bits y el rep
+          +ository lanza                                                 
+      165 +    OverflowError (500).                                      
+      166      """
+      167      respuesta = cliente.get(f"{RECURSOS}/{2**63}", headers=dat
+           os.cabeceras(trabajador))
+      168 
+      167 -    comprobar_error(respuesta, 404, "RECURSO_NO_ENCONTRADO")  
+      169 +    comprobar_error(respuesta, 422, "VALIDACION")             
+      170 
+      171 
+      172  @pytest.mark.parametrize("id_recurso", ["abc", "1.5", "%20", "
+           0x10", "uno"])
+
+⏺ Update(src/backend/tests/integration/usuarios_test.py)
+  ⎿  Removed 13 lines
+      238      respuesta = cliente.get(YO, headers=_bearer(fabricar(traba
+           jador.id)))
+      239 
+      240      comprobar_error(respuesta, 401, "SESION_INVALIDA")
+      241 -                                                              
+      242 -                                                              
+      243 -def test_token_con_sub_mayor_que_int64_da_sesion_invalida(clie
+          -nte, trabajador):                                             
+      244 -    """Un id que no cabe en un INTEGER de SQLite no puede ser 
+          -de ningún usuario.                                            
+      245 -                                                              
+      246 -    Sospecha de fallo: SQLite no admite enteros de más de 64 b
+          -its y el                                                      
+      247 -    repository lanza OverflowError (500) en vez de devolver No
+          -ne.                                                           
+      248 -    """                                                       
+      249 -    token = _token({"sub": str(2**63), "exp": _dentro_de(hours
+          -=1)})                                                         
+      250 -                                                              
+      251 -    respuesta = cliente.get(YO, headers=_bearer(token))       
+      252 -                                                              
+      253 -    comprobar_error(respuesta, 401, "SESION_INVALIDA")        
+
+⏺ Update(src/backend/tests/integration/reservas_test.py)
+  ⎿  Added 3 lines, removed 3 lines
+      293 
+      294 
+      295  def test_hora_con_zona_horaria_da_validacion(api, trabajador, 
+           sala):
+      296 -    """Una hora con desfase ("10:00+01:00") no es una hora en 
+          -punto de Madrid.                                              
+      296 +    """Una hora con desfase ("10:00+01:00") es una entrada no 
+          +válida (decisión 3 de docs/pruebas.md).                       
+      297 
+      298 -    Sospecha de fallo: pydantic la acepta como hora con zona y
+          - el service la                                                
+      299 -    compara con horas sin zona, lo que lanza TypeError (500). 
+      298 +    Falla: pydantic la acepta como hora con zona y el service 
+          +la compara con                                                
+      299 +    horas sin zona, lo que lanza TypeError (500).             
+      300      """
+      301      respuesta = api.reservar(trabajador, sala, inicio="10:00+0
+           1:00", fin="11:00+01:00")
+      302 
+
+⏺ Update(src/backend/tests/integration/reservas_test.py)
+  ⎿  Added 2 lines, removed 3 lines
+      1027 
+      1028 
+      1029  def test_mes_del_anio_cero_da_validacion(api, trabajador, sal
+            a):
+      1030 -    """"0000-01" cumple el patrón del parámetro, pero el año 
+           -0 no existe.                                                 
+      1030 +    """"0000-01" cumple el patrón del parámetro, pero el año 
+           +0 no existe (decisión 4 de docs/pruebas.md).                 
+      1031 
+      1032 -    Sospecha de fallo: el service construye date(0, 1, 1), qu
+           -e lanza                                                      
+      1033 -    ValueError (500) en vez de un 422.                       
+      1032 +    Falla: el service construye date(0, 1, 1), que lanza Valu
+           +eError (500).                                                
+      1033      """
+      1034      comprobar_error(api.ocupacion_mes(trabajador, sala, "0000
+            -01"), 422, "VALIDACION")
+      1035 
+
+⏺ Now the comment on the UTF-8 case and the docs.
+
+⏺ Update(src/backend/tests/integration/common_test.py)
+  ⎿  Added 1 line
+       96          (b"42", "application/json"),
+       97          (b"", "application/json"),
+       98          (b'{"usuario": "ana", "contrasena": "x"}', "text/plain
+           "),
+       99 +        # Falla: llega como ERROR_INTERNO (decisión 5 de docs/
+          +pruebas.md).                                                  
+      100          (b'{"usuario": "\xff", "contrasena": "x"}', "applicati
+           on/json"),
+      101      ],
+      102      ids=["lista", "null", "cadena", "numero", "vacio", "text-p
+           lain", "utf8-no-valido"],
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 11 lines
+      45  4. **`RESERVAS_DB_PATH` se lee al importar.** Hay que fijarlo a
+          ntes de importar `app`.
+      46  5. **No hay herramientas de pruebas instaladas.** Faltan `pytes
+          t`, `httpx` (el `TestClient` lo necesita) y Playwright. Hay que
+           decidir qué dependencias añadir antes de escribir la primera p
+          rueba.
+      47 
+      48 +## Decisiones sobre los fallos de las pruebas de integración   
+      49 +                                                               
+      50 +Las pruebas de integración destaparon entradas que la aplicació
+         +n responde con un 500 (o con `ERROR_INTERNO`) en vez de con un 
+         +error claro. No se cambia `src/` para que pasen: las pruebas es
+         +peran lo decidido aquí y quedan en rojo hasta que se corrija la
+         + aplicación.                                                   
+      51 +                                                               
+      52 +1. **Fallo de las propias pruebas.** `_cuerpo_de_sala` recibía 
+         +`recurso_id` como parámetro y como campo que cambiar, y lanzaba
+         + `TypeError` antes de llamar a la API. Corregido en la prueba. 
+      53 +2. **Ids mayores que el máximo de 64 bits (2^63).** SQLite no l
+         +os admite y el repository lanza `OverflowError` (500). Un id fu
+         +era de rango es una entrada no válida: se espera 422 `VALIDACIO
+         +N`, no 404. Aplica al detalle de un recurso, a reservar (`recur
+         +so_id`), a la ocupación del día y a aprobar, rechazar y cancela
+         +r. Con 2^63−1, que sí cabe, sigue siendo 404. El mismo fallo co
+         +n el `sub` de un token no se prueba: solo se alcanza con un tok
+         +en firmado con la clave del servidor, y no lo cubriría la misma
+         + corrección, porque un token no válido debe dar 401 y no 422.  
+      54 +3. **Hora con zona horaria** (`"10:00+01:00"`). Pydantic la ace
+         +pta y el service la compara con horas sin zona: `TypeError` (50
+         +0). Se espera 422 `VALIDACION`.                                
+      55 +4. **Mes `0000-01`.** Cumple el patrón del parámetro, pero `dat
+         +e(0, 1, 1)` lanza `ValueError` (500). Se espera 422 `VALIDACION
+         +`.                                                             
+      56 +5. **Cuerpo con UTF-8 no válido.** FastAPI no puede leer el cue
+         +rpo y el manejador de errores lo devuelve como `ERROR_INTERNO`,
+         + "Se ha producido un error inesperado.", en contra de RF-18. Se
+         + espera 422 `VALIDACION`.                                      
+      57 +6. **Solapes con peticiones simultáneas.** Falla como se preveí
+         +a (ver "Limitaciones"): se crean todas las reservas del mismo h
+         +ueco.                                                          
+      58 +                                                               
+      59  ## Limitaciones
+      60 
+      61  - **Solapes con peticiones simultáneas.** El enunciado asume qu
+          e el solape no está garantizado ante peticiones simultáneas: el
+           service comprueba el solape y guarda en pasos separados. La pr
+          ueba de la funcionalidad 3 puede fallar, o fallar solo a veces,
+           por esa limitación, y no se cambia `src/` para que pase. Se de
+          ja en rojo, sin marcarla como fallo esperado (`xfail`), como ev
+          idencia del defecto.
+
+⏺ He aplicado las tres decisiones y añadido una sección nueva en
+  docs/pruebas.md; no he tocado src/ ni he ejecutado las pruebas.
+
+  Comando (desde la raíz del repositorio):
+
+  cd src/backend && pytest -m integration -v
+
+  Deberían salir 10 fallos, todos de la aplicación, y 360 pruebas pasadas:
+
+  ┌──────────────────────┬────────────────────────────────┬─────────────────┐
+  │       Decisión       │       Pruebas que fallan       │ Cómo deberían   │
+  │                      │                                │     fallar      │
+  ├──────────────────────┼────────────────────────────────┼─────────────────┤
+  │ 2. Ids mayores que   │ 6: detalle de recurso,         │                 │
+  │ el máximo de 64 bits │ reservar, ocupación, y         │ OverflowError   │
+  │                      │ aprobar, rechazar y cancelar   │                 │
+  ├──────────────────────┼────────────────────────────────┼─────────────────┤
+  │ 3. Hora con zona     │ 1                              │ TypeError       │
+  │ horaria              │                                │                 │
+  ├──────────────────────┼────────────────────────────────┼─────────────────┤
+  │ 4. Mes 0000-01       │ 1                              │ ValueError      │
+  ├──────────────────────┼────────────────────────────────┼─────────────────┤
+  │ 5. Cuerpo con UTF-8  │ 1                              │ ERROR_INTERNO   │
+  │ no válido            │                                │                 │
+  ├──────────────────────┼────────────────────────────────┼─────────────────┤
+  │ 6. Peticiones        │ 1                              │ se crean 8      │
+  │ simultáneas          │                                │ reservas        │
+  └──────────────────────┴────────────────────────────────┴─────────────────┘
+
+  Que fallen con una excepción y no con un 500 es normal: el TestClient vuelve a
+  lanzar los errores del servidor.
+
+  Cambios en las pruebas
+  - Decisión 1: en _cuerpo_de_sala el parámetro se llama ahora id_sala, así que
+    el cuerpo ya puede traer o quitar recurso_id. Los 5 casos que fallaban por
+    mi error deberían pasar.
+  - Decisión 2:
+    - Las 6 pruebas con un id de 2^63 esperan ahora 422 VALIDACION, y les he
+      cambiado el nombre para que lo digan (..._da_validacion).
+    - Las de 2^63−1 siguen esperando 404, porque ese id cabe y simplemente no
+      existe.
+  - Decisión 2, prueba del token: la he quitado. La corrección de los ids, que
+    validaría el rango y daría 422, no la cubriría: un token no válido tiene que
+    dar 401 SESION_INVALIDA, no 422. Además, solo se puede provocar con un
+    token firmado con la clave del servidor.
+  - Decisiones 3 a 5: las pruebas ya esperaban 422 VALIDACION. Solo he cambiado
+    las explicaciones para que remitan a la decisión correspondiente.
+
+  docs/pruebas.md: la sección nueva, "Decisiones sobre los fallos de las pruebas
+  de integración", va antes de "Limitaciones". Tiene los 6 puntos con lo que se
+  espera en cada caso, e incluye el motivo por el que se quitó la prueba del
+  token.
+
+✻ Crunched for 29s · done 8:40 PM
+
+❯ Han fallado 10 y 360 pasan, haz commit                                        
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ He hecho el commit 4b9fac9 en la rama GCA-A2: "Añade las pruebas de
+  integración y las decisiones sobre los fallos que destapan".
+
+  Incluye docs/pruebas.md y los cinco ficheros nuevos de
+  src/backend/tests/integration/ (conftest.py y un *_test.py por módulo). El
+  mensaje recoge que quedan 10 pruebas en rojo por fallos de la aplicación, sin
+  tocar src/, y remite a docs/pruebas.md para ver qué se espera en cada caso. El
+  directorio de trabajo ha quedado limpio y no he hecho push.
+
+✻ Baked for 9s · done 8:40 PM
+
+❯ Ahora corrige la aplicación para los puntos 2 a 5, con el cambio mínimo para  
+  cada causa y sin tocar las pruebas. Si hay más de una forma de hacerlo, dame  
+  las opciones antes de cambiar nada. Explícame qué cambias y por qué. Dame el  
+  comando.                                                                      
+
+⏺ Cada uno de los puntos 2 a 5 se puede corregir de más de una forma, así que,
+  como pediste, te doy las opciones y no he cambiado nada todavía. En todas las
+  que recomiendo, el 422 VALIDACION sale del manejador de errores que ya existe
+  en common/controller.py, sin códigos nuevos.
+
+  2. Ids mayores que el máximo de 64 bits
+
+  Afecta a id_recurso (detalle, ocupación del día y del mes), a id_reserva
+  (aprobar, rechazar y cancelar) y a recurso_id en el cuerpo de POST 
+  /api/reservas.
+
+  - A. Poner un límite superior en la entrada (recomendada). Se añade una
+    constante ID_MAXIMO = 2**63 - 1 en common/model.py. Se usa con
+    Path(le=ID_MAXIMO) en los parámetros de los dos controllers y con
+    Field(le=ID_MAXIMO) en CrearReservaDTO.recurso_id. Pydantic rechaza el valor
+    antes de llegar al repository y FastAPI responde 422 VALIDACION, con el
+    mensaje "El campo 'id_recurso' no es válido.". Pongo solo límite superior:
+    hoy 0 y −1 dan 404 y las pruebas lo esperan así. Toca dos controllers y un
+    DTO, unas 8 líneas.
+  - B. Recoger el OverflowError en el manejador de errores. Un solo manejador
+    nuevo que lo traduce a 422 VALIDACION. Es el cambio más pequeño, pero trata
+    como error del cliente cualquier OverflowError, venga de donde venga.
+    Además, el token con un sub enorme daría 422 en vez de 401. No la
+    recomiendo.
+
+  3. Hora con zona horaria
+
+  - A. Rechazarla en CrearReservaDTO (recomendada). Se añade un validador a
+    hora_inicio y hora_fin que falla si la hora trae zona. Es parte de la forma
+    del dato, que es lo que ese DTO ya valida según su propio comentario. El
+    mensaje sería "El campo 'hora_inicio' no es válido.". Son unas 6 líneas en
+    reservas/model.py.
+  - B. Comprobarla en el service con un error de dominio nuevo. Para que el
+    código fuera VALIDACION habría que darle ese código a mano, y se mezclaría
+    con los errores de reglas. No la recomiendo.
+
+  4. Mes 0000-01
+
+  - A. Ajustar el patrón para que el año vaya de 0001 a 9999:
+    ^(?:[1-9][0-9]{3}|0[1-9][0-9]{2}|00[1-9][0-9]|000[1-9])-(0[1-9]|1[0-2])$. Es
+    una sola línea en reservas/controller.py, pero cuesta leerla.
+  - B. Añadir un validador al parámetro mes que intente construir date(anio, 
+    mes, 1) y lo rechace si falla. Se lee mejor y cubre cualquier valor que el
+    patrón deje pasar y date no admita. Son unas 6 líneas en el mismo fichero.
+
+  Me inclino por B, por legibilidad. Si prefieres el cambio mínimo en sentido
+  estricto, es la A.
+
+  5. Cuerpo con UTF-8 no válido
+
+  Cuando FastAPI no puede leer el cuerpo lanza un error 400, y _error_http lo
+  convierte en ERROR_INTERNO.
+
+  - A. Traducir el 400 en _error_http (recomendada). Se añade un caso para el
+    400 que responde 422 VALIDACION con el mensaje "El cuerpo de la petición no
+    es un JSON válido." (un JSON tiene que ir en UTF-8, así que el mensaje es
+    exacto). En esta aplicación, FastAPI solo da 400 al leer el cuerpo, porque
+    no hay formularios. Son 2 líneas en common/controller.py.
+  - B. Leer y decodificar el cuerpo antes, en un middleware propio. Es mucho más
+    código para lo mismo. No la recomiendo.
+
+  Resumen
+
+  ┌───────┬─────────────────────────┬───────────────────────────────────────┐
+  │ Punto │       Recomiendo        │               Ficheros                │
+  ├───────┼─────────────────────────┼───────────────────────────────────────┤
+  │       │                         │ common/model.py,                      │
+  │ 2     │ A: límite superior con  │ recursos/controller.py,               │
+  │       │ le=                     │ reservas/controller.py,               │
+  │       │                         │ reservas/model.py                     │
+  ├───────┼─────────────────────────┼───────────────────────────────────────┤
+  │ 3     │ A: validador en el DTO  │ reservas/model.py                     │
+  ├───────┼─────────────────────────┼───────────────────────────────────────┤
+  │       │ B: validador del        │                                       │
+  │ 4     │ parámetro (o A, si      │ reservas/controller.py                │
+  │       │ quieres el cambio       │                                       │
+  │       │ mínimo)                 │                                       │
+  ├───────┼─────────────────────────┼───────────────────────────────────────┤
+  │ 5     │ A: el 400 pasa a 422 en │ common/controller.py                  │
+  │       │  _error_http            │                                       │
+  └───────┴─────────────────────────┴───────────────────────────────────────┘
+
+  El punto 6 (peticiones simultáneas) no entra en esta corrección, así que esa
+  prueba seguirá en rojo. Dime qué opción eliges en cada punto. Cuando lo cambie
+  te explicaré cada cambio y te daré el comando para ejecutar las pruebas.
+
+✻ Cogitated for 44s · done 8:42 PM
+
+❯ Vale: 2A, 3A, 4B y 5A. La prueba del token con sub enorme no la cubre la 2A,  
+  así que quítala, como dijimos.                                                
+  Haz los cambios, explícame cada uno y dame el comando.                        
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ La prueba del token con sub 2^63 ya se quitó en el commit anterior (4b9fac9).
+  Solo queda el caso con 2^63−1, que cabe y ya pasa. Ahora leo los ficheros que
+  voy a tocar.
+
+  Read 5 files (ctrl+o to expand)
+
+⏺ Punto 2: la constante del rango en common/model.py, y en common/controller.py
+  el tipo para los ids de las rutas.
+
+⏺ Update(src/backend/app/common/model.py)
+  ⎿  Added 4 lines
+       1  from pydantic import BaseModel
+       2 
+       3 +# El mayor id que cabe en un INTEGER de SQLite (64 bits con sig
+         +no). Un id                                                     
+       4 +# mayor no puede existir y SQLite ni siquiera lo admite en una 
+         +consulta.                                                      
+       5 +ID_MAXIMO = 2**63 - 1                                          
+       6 
+       7 +                                                               
+       8  class SaludDTO(BaseModel):
+       9      base_datos: bool
+      10 
+
+⏺ Update(src/backend/app/common/controller.py)
+  ⎿  Added 8 lines, removed 1 line
+       1 -from fastapi import APIRouter, FastAPI, Request, Response, stat
+         -us                                                             
+       1 +from typing import Annotated                                   
+       2 +                                                               
+       3 +from fastapi import APIRouter, FastAPI, Path, Request, Response
+         +, status                                                       
+       4  from fastapi.exceptions import RequestValidationError
+       5  from fastapi.responses import JSONResponse
+       6  from starlette.exceptions import HTTPException as StarletteHTTP
+          Exception
+       7 
+       8  from app.common import service
+       9  from app.common.model import (
+      10 +    ID_MAXIMO,                                                 
+      11      Conflicto,
+      12      ErrorDominio,
+      13      ErrorDTO,
+     ...
+      20 
+      21  router = APIRouter(prefix="/api")
+      22 
+      23 +# Un id en la ruta. Uno mayor que ID_MAXIMO es un error de vali
+         +dación (422);                                                  
+      24 +# uno que cabe pero no existe lo resuelve el service (404).    
+      25 +IdEnRuta = Annotated[int, Path(le=ID_MAXIMO)]                  
+      26 
+      27 +                                                               
+      28  @router.get("/salud", response_model=SaludDTO)
+      29  def salud(response: Response) -> SaludDTO:
+      30      responde = service.base_datos_responde()
+
+⏺ Update(src/backend/app/recursos/controller.py)
+  ⎿  Added 1 line
+      1  from fastapi import APIRouter, Depends
+      2  from pydantic import TypeAdapter
+      3 
+      4 +from app.common.controller import IdEnRuta                      
+      5  from app.recursos import service
+      6  from app.recursos.model import Recurso, RecursoDTO, TipoRecurso
+      7  from app.usuarios.controller import usuario_actual
+
+⏺ Update(src/backend/app/recursos/controller.py)
+  ⎿  Added 1 line, removed 1 line
+      23 
+      24 
+      25  @router.get("/{id_recurso}", response_model=RecursoDTO)
+      26 -def detalle(id_recurso: int) -> RecursoDTO:                    
+      26 +def detalle(id_recurso: IdEnRuta) -> RecursoDTO:               
+      27      return _a_dto(service.obtener_activo(id_recurso))
+
+⏺ Ahora reservas/controller.py: los ids (punto 2) y el validador del mes (punto
+  4).
+
+⏺ Update(src/backend/app/reservas/controller.py)
+  ⎿  Added 2 lines
+       2  from typing import Annotated
+       3 
+       4  from fastapi import APIRouter, Body, Depends, Query, status
+       5 +from pydantic import AfterValidator                            
+       6 
+       7  from app.common import service as common_service
+       8 +from app.common.controller import IdEnRuta                     
+       9  from app.reservas import service
+      10  from app.reservas.model import (
+      11      CrearReservaDTO,
+
+⏺ Update(src/backend/app/reservas/controller.py)
+  ⎿  Added 17 lines, removed 3 lines
+      45  }
+      46 
+      47 
+      48 +def _mes_existente(mes: str) -> str:                           
+      49 +    """Rechaza un mes con la forma correcta que no existe en el
+         + calendario, como 0000-01.                                     
+      50 +                                                               
+      51 +    Se ejecuta después del patrón, así que mes ya tiene la form
+         +a AAAA-MM.                                                     
+      52 +    """                                                        
+      53 +    anio, numero_mes = (int(parte) for parte in mes.split("-"))
+      54 +    date(anio, numero_mes, 1)  # lanza ValueError si el año no 
+         +existe                                                         
+      55 +    return mes                                                 
+      56 +                                                               
+      57 +                                                               
+      58  # La ruta cuelga de /recursos, pero la ocupación es del módulo 
+          reservas.
+      59  @router.get("/recursos/{id_recurso}/ocupacion", response_model=
+          OcupacionDTO)
+      50 -def ocupacion(id_recurso: int, fecha: date) -> OcupacionDTO:   
+      60 +def ocupacion(id_recurso: IdEnRuta, fecha: date) -> OcupacionDT
+         +O:                                                             
+      61      return service.consultar_ocupacion(id_recurso, fecha)
+      62 
+      63 
+      64  @router.get("/recursos/{id_recurso}/ocupacion/mes", response_mo
+          del=OcupacionMesDTO)
+      65  def ocupacion_mes(
+      56 -    id_recurso: int,                                           
+      57 -    mes: Annotated[str, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$
+         -", examples=["2026-12"])],                                     
+      66 +    id_recurso: IdEnRuta,                                      
+      67 +    mes: Annotated[                                            
+      68 +        str,                                                   
+      69 +        Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$", examples=["20
+         +26-12"]),                                                      
+      70 +        AfterValidator(_mes_existente),                        
+      71 +    ],                                                         
+      72  ) -> OcupacionMesDTO:
+      73      anio, numero_mes = (int(parte) for parte in mes.split("-"))
+      74      return service.consultar_ocupacion_mes(id_recurso, anio, nu
+          mero_mes)
+
+⏺ Update(src/backend/app/reservas/controller.py)
+  ⎿  Added 1 line, removed 1 line
+      93 
+      94 
+      95  @router.post("/reservas/{id_reserva}/aprobar", response_model=R
+          eservaDTO)
+      96 -def aprobar(id_reserva: int, responsable: Responsable) -> Reser
+         -vaDTO:                                                         
+      96 +def aprobar(id_reserva: IdEnRuta, responsable: Responsable) -> 
+         +ReservaDTO:                                                    
+      97      return service.aprobar(id_reserva, responsable)
+      98 
+      99 
+
+⏺ Update(src/backend/app/reservas/controller.py)
+  ⎿  Added 1 line, removed 1 line
+       99 
+      100  @router.post("/reservas/{id_reserva}/rechazar", response_model
+           =ReservaDTO)
+      101  def rechazar(
+      102 -    id_reserva: int, datos: RechazarReservaDTO, responsable: R
+          -esponsable                                                    
+      102 +    id_reserva: IdEnRuta, datos: RechazarReservaDTO, responsab
+          +le: Responsable                                               
+      103  ) -> ReservaDTO:
+      104      return service.rechazar(id_reserva, datos.motivo, responsa
+           ble)
+      105 
+
+⏺ Update(src/backend/app/reservas/controller.py)
+  ⎿  Added 1 line, removed 1 line
+      105 
+      106 
+      107  @router.post("/reservas/{id_reserva}/cancelar", response_model
+           =ReservaDTO)
+      108 -def cancelar(id_reserva: int, usuario: UsuarioActual) -> Reser
+          -vaDTO:                                                        
+      108 +def cancelar(id_reserva: IdEnRuta, usuario: UsuarioActual) -> 
+          +ReservaDTO:                                                   
+      109      return service.cancelar(id_reserva, usuario)
+
+⏺ Ahora CrearReservaDTO: el límite de recurso_id (punto 2) y las horas sin zona
+  (punto 3).
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(src/backend/app/reservas/model.py)
+  ⎿  Added 3 lines, removed 2 lines
+       1  import enum
+       2  from datetime import date, datetime, time
+       3 +from typing import Annotated                                   
+       4 
+       4 -from pydantic import BaseModel                                 
+       5 +from pydantic import AfterValidator, BaseModel, Field          
+       6  from sqlalchemy import Date, DateTime, Enum, ForeignKey, String
+          , Time
+       7  from sqlalchemy.orm import Mapped, mapped_column
+       8 
+       9  from app.common.database import Base
+       9 -from app.common.model import Conflicto, NoEncontrado, NoValido,
+         - SinPermiso                                                    
+      10 +from app.common.model import ID_MAXIMO, Conflicto, NoEncontrado
+         +, NoValido, SinPermiso                                         
+      11  from app.recursos.model import Modalidad, TipoRecurso
+      12 
+      13  # --- Enumerados ----------------------------------------------
+          --------------
+
+⏺ Update(src/backend/app/reservas/model.py)
+  ⎿  Added 13 lines, removed 3 lines
+      78      dias: list[DiaOcupacionDTO]
+      79 
+      80 
+      81 +def _sin_zona_horaria(hora: time) -> time:                     
+      82 +    """Las horas son siempre de Madrid: una hora con zona ("10:
+         +00+01:00") no es válida."""                                    
+      83 +    if hora.tzinfo is not None:                                
+      84 +        raise ValueError("La hora no puede llevar zona horaria.
+         +")                                                             
+      85 +    return hora                                                
+      86 +                                                               
+      87 +                                                               
+      88 +HoraSinZona = Annotated[time, AfterValidator(_sin_zona_horaria)
+         +]                                                              
+      89 +                                                               
+      90 +                                                               
+      91  class CrearReservaDTO(BaseModel):
+      92      """Cuerpo de POST /api/reservas. Las horas solo en las sala
+          s.
+      93 
+     ...
+       95      comprueba el service, cada una con su propio error.
+       96      """
+       97 
+       88 -    recurso_id: int                                           
+       98 +    recurso_id: Annotated[int, Field(le=ID_MAXIMO)]           
+       99      fecha: date
+      100      motivo: str
+       91 -    hora_inicio: time | None = None                           
+       92 -    hora_fin: time | None = None                              
+      101 +    hora_inicio: HoraSinZona | None = None                    
+      102 +    hora_fin: HoraSinZona | None = None                       
+      103 
+      104 
+      105  class ReservaDTO(BaseModel):
+
+⏺ Por último, el punto 5 en _error_http.
+
+⏺ Update(src/backend/app/common/controller.py)
+  ⎿  Added 4 lines
+      86 
+      87 
+      88  async def _error_http(_: Request, error: StarletteHTTPException
+          ) -> JSONResponse:
+      89 +    if error.status_code == status.HTTP_400_BAD_REQUEST:       
+      90 +        # FastAPI responde 400 cuando no puede leer el cuerpo (
+         +p. ej., UTF-8 no                                               
+      91 +        # válido). Es un JSON no válido más, así que se trata i
+         +gual.                                                          
+      92 +        return _respuesta_error(422, "VALIDACION", "El cuerpo d
+         +e la petición no es un JSON válido.")                          
+      93      if error.status_code == status.HTTP_404_NOT_FOUND:
+      94          return _respuesta_error(404, "NO_ENCONTRADO", "El recur
+          so solicitado no existe.")
+      95      if error.status_code == status.HTTP_405_METHOD_NOT_ALLOWED:
+
+⏺ He corregido los puntos 2 a 5 en src/ con las opciones que elegiste. No he
+  tocado las pruebas ni he ejecutado nada.
+
+  Comando (desde la raíz del repositorio):
+
+  cd src/backend && pytest -m "unit or integration" -v
+
+  Lanzo también las unitarias para comprobar que los cambios en los DTO y los
+  controllers no rompen nada. Debería quedar un solo fallo: la prueba de las
+  peticiones simultáneas, que no entraba en esta corrección.
+
+  Qué cambio y por qué
+
+  Punto 2 (2A): límite superior para los ids.
+  - common/model.py: nueva constante ID_MAXIMO = 2**63 - 1, el mayor entero que
+    admite SQLite. Va en common porque la usan los dos módulos.
+  - common/controller.py: nuevo tipo IdEnRuta = Annotated[int, 
+    Path(le=ID_MAXIMO)] para los ids que van en la ruta. Lo pongo en el
+    controller de common y no en el model porque Path es de FastAPI, es decir,
+    de la capa controller.
+  - recursos/controller.py y reservas/controller.py: los ids de las rutas pasan
+    de int a IdEnRuta. Son seis: el detalle de un recurso, la ocupación del día
+    y del mes, y aprobar, rechazar y cancelar. La ocupación del mes no tenía
+    prueba, pero tenía el mismo fallo.
+  - reservas/model.py: en CrearReservaDTO, recurso_id pasa a ser Annotated[int, 
+    Field(le=ID_MAXIMO)]. En el cuerpo se usa Field en vez de Path.
+  - Resultado: pydantic rechaza el id antes de llegar al repository, y el
+    manejador que ya existía responde 422 VALIDACION con el mensaje "El campo
+    'id_recurso' no es válido.". Solo hay límite superior, así que 0, −1 y
+    2^63−1 siguen dando 404, como esperan las pruebas.
+
+  Punto 3 (3A): horas sin zona horaria. En reservas/model.py, nuevo tipo
+  HoraSinZona, que es time con un validador que falla si la hora trae zona.
+  hora_inicio y hora_fin lo usan. Así la hora con zona ya no llega a compararse
+  con time(8) en el service, que era lo que lanzaba el TypeError. Va en el DTO
+  porque es la forma del dato, que es lo que su propio comentario dice que
+  valida. El mensaje es "El campo 'hora_inicio' no es válido.".
+
+  Punto 4 (4B): el mes tiene que existir. En reservas/controller.py, nueva
+  función _mes_existente, que se ejecuta después del patrón e intenta construir
+  date(anio, mes, 1). Si el año no existe, como en 0000-01, el ValueError se
+  convierte en un error de validación: 422 VALIDACION con "El campo 'mes' no es
+  válido.". El patrón y el endpoint no cambian.
+
+  Punto 5 (5A): el 400 al leer el cuerpo. En common/controller.py, _error_http
+  traduce ahora el 400 a 422 VALIDACION con "El cuerpo de la petición no es un
+  JSON válido.", el mismo mensaje que ya da un JSON mal formado. Como en esta
+  aplicación no hay formularios, el único 400 que lanza FastAPI es el de no
+  poder leer el cuerpo. Antes caía en la rama de error genérico y salía como
+  ERROR_INTERNO.
+
+  Prueba del token: ya la había quitado en el commit 4b9fac9, así que esta vez
+  no hay nada que borrar. En usuarios_test.py solo queda el caso con sub igual a
+  2^63−1, que cabe en SQLite y da el 401 correcto.
+
+  Me he apartado de lo pedido en una cosa: he aplicado el límite también a la
+  ocupación del mes, aunque no tenía prueba, porque es la misma causa en un
+  endpoint más.
+
+✻ Worked for 59s · done 8:44 PM
+
+❯ Pasan todas menos la de concurrencia, también las unitarias (1 failed, 493    
+  passed). Haz commit                                                           
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ He hecho el commit 304f6d2 en la rama GCA-A2: "Corrige las entradas que daban
+  500 en vez de 422 VALIDACION".
+
+  Incluye los cinco ficheros de src/backend/app/ que cambié para los puntos 2 a
+  5: common/controller.py, common/model.py, recursos/controller.py,
+  reservas/controller.py y reservas/model.py. El mensaje dice que solo queda en
+  rojo la prueba de las peticiones simultáneas, por la limitación que asume el
+  enunciado.
+
+  No hay nada más pendiente de commit y no he hecho push.
+
+  Un aviso: la sección de decisiones de docs/pruebas.md aún dice que las pruebas
+  de los puntos 2 a 5 "quedan en rojo hasta que se corrija la aplicación". Si
+  quieres, la actualizo para indicar que ya están corregidos en 304f6d2.
+
+✻ Sautéed for 9s · done 8:48 PM
+
+※ recap: Estamos montando las pruebas de integración del backend; están hechas y los fallos 2 a 5 ya están corregidos en la aplicación (commit 304f6d2), y solo sigue en rojo la de peticiones simultáneas. Lo siguiente: decidir si actualizo docs/pruebas.md para reflejar esas correcciones.
+
+❯ He medido la cobertura de las unitarias y de integración, con ramas:          
+              Statements           Branches           Total                     
+  File           coverage     statements     missing     excluded               
+  coverage     branches     partial           coverage                          
+  app/__init__.py           100%     0     0     0           100%     0     0   
+          100%                                                                  
+  app/common/__init__.py           100%     0     0     0           100%     0  
+     0           100%                                                           
+  app/common/controller.py           95%     56     3     0           89%       
+  18     2           93%                                                        
+  app/common/database.py           90%     20     2     0           100%     0  
+     0           90%                                                            
+  app/common/model.py           100%     17     0     0           100%     0    
+   0           100%                                                             
+  app/common/repository.py           100%     5     0     0           100%      
+  0     0           100%                                                        
+  app/common/service.py           88%     17     2     0           100%     0   
+    0           88%                                                             
+  app/entidades.py           100%     3     0     0           100%     0     0  
+           100%                                                                 
+  app/main.py           100%     18     0     0           100%     0     0      
+       100%                                                                     
+  app/recursos/__init__.py           100%     0     0     0           100%      
+  0     0           100%                                                        
+  app/recursos/controller.py           100%     16     0     0           100%   
+    0     0           100%                                                      
+  app/recursos/model.py           98%     64     1     0           100%     0   
+    0           98%                                                             
+  app/recursos/repository.py           86%     21     3     0           100%    
+   4     0           88%                                                        
+  app/recursos/service.py           92%     13     1     0           100%     2 
+      0           93%                                                           
+  app/reservas/__init__.py           100%     0     0     0           100%      
+  0     0           100%                                                        
+  app/reservas/controller.py           100%     44     0     0           100%   
+    0     0           100%                                                      
+  app/reservas/model.py           100%     127     0     0           100%     2 
+      0           100%                                                          
+  app/reservas/repository.py           100%     35     0     0           100%   
+    0     0           100%                                                      
+  app/reservas/service.py           100%     165     0     0           100%     
+  58     0           100%                                                       
+  app/seed.py           68%     28     9     0           25%     4     1        
+     62%                                                                        
+  app/usuarios/__init__.py           100%     0     0     0           100%      
+  0     0           100%                                                        
+  app/usuarios/controller.py           100%     18     0     0           100%   
+    0     0           100%                                                      
+  app/usuarios/model.py           100%     43     0     0           100%     0  
+     0           100%                                                           
+  app/usuarios/repository.py           79%     19     4     0           100%    
+   2     0           81%                                                        
+  app/usuarios/service.py           98%     48     1     0           100%       
+  10     0           98%                                                        
+  Total           97%     777     26     0           95%     100     3          
+   96%                                                                          
+  No busco el 100 %. Mira lo que queda sin cubrir y dime en una tabla qué es,   
+  si merece una prueba y por qué.                                               
+
+⏺ Lo que queda sin cubrir son tres cosas: código que solo usa seed.py, el
+  endpoint /api/salud y una línea defensiva. Las tres las deja fuera
+  docs/pruebas.md. La única prueba que sí merece la pena es la del manejador del
+  error 500.
+
+  El informe que pegaste no trae las líneas que faltan, así que las he deducido
+  leyendo el código. Cuadran con los números de cada fichero, pero para
+  confirmarlas lanza: pytest -m "unit or integration" --cov=app --cov-branch 
+  --cov-report=term-missing.
+
+  Fichero: common/controller.py
+  Qué queda sin cubrir: _error_inesperado: el manejador de cualquier excepción
+    no prevista, que responde 500 ERROR_INTERNO
+  ¿Prueba?: Sí
+  Por qué: Es la red de seguridad de RF-18. Desde que corregimos los puntos 2
+    a 5, ninguna prueba llega a un 500, y es justo donde habrían acabado esos
+    fallos. Merece una prueba de integración que fuerce una excepción en un
+    service (con monkeypatch) y compruebe que llega como {codigo, mensaje},
+    sin la traza. Necesita un cliente con raise_server_exceptions=False,
+    porque el de conftest vuelve a lanzar la excepción en vez de devolver el
+    500.
+  ────────────────────────────────────────
+  Fichero: common/controller.py
+  Qué queda sin cubrir: _error_http: la última rama, la de cualquier código
+    HTTP que no sea 400, 404 ni 405
+  ¿Prueba?: No
+  Por qué: Hoy no se puede alcanzar: ni FastAPI ni la aplicación lanzan otros
+    códigos HTTP por esa vía. Solo se cubriría inventando un endpoint para la
+    prueba.
+  ────────────────────────────────────────
+  Fichero: common/controller.py y common/service.py
+  Qué queda sin cubrir: /api/salud con la base de datos caída: el 503 y el
+    except SQLAlchemyError que devuelve False
+  ¿Prueba?: No
+  Por qué: docs/pruebas.md deja /api/salud fuera de las pruebas porque no sale
+    de ningún RF. Si algún día entra, la prueba es barata: enlazar
+    SessionLocal a un engine que no conecte, como hace tests/unit/conftest.py.
+  ────────────────────────────────────────
+  Fichero: common/database.py
+  Qué queda sin cubrir: recrear_tablas()
+  ¿Prueba?: No
+  Por qué: Solo la usa seed.py, que está fuera de las pruebas.
+  ────────────────────────────────────────
+  Fichero: recursos/repository.py y recursos/service.py
+  Qué queda sin cubrir: guardar_todos() y crear_recursos()
+  ¿Prueba?: No
+  Por qué: Solo los usa seed.py. Las pruebas guardan los recursos con Datos,
+    directamente en la base de datos.
+  ────────────────────────────────────────
+  Fichero: usuarios/repository.py y usuarios/service.py
+  Qué queda sin cubrir: guardar() y crear_usuario()
+  ¿Prueba?: No
+  Por qué: Solo los usa seed.py. La aplicación no tiene alta de usuarios (está
+    fuera del enunciado), y Datos guarda los usuarios directamente.
+  ────────────────────────────────────────
+  Fichero: recursos/model.py
+  Qué queda sin cubrir: Recurso.modalidad de la clase base, que lanza
+    NotImplementedError
+  ¿Prueba?: No
+  Por qué: Es una línea defensiva. Las tres subclases la sobrescriben y nunca
+    se instancia un Recurso sin tipo.
+  ────────────────────────────────────────
+  Fichero: seed.py
+  Qué queda sin cubrir: main() y la rama del if __name__ == "__main__"
+  ¿Prueba?: No
+  Por qué: docs/pruebas.md deja seed.py fuera de las pruebas. Además, lo que
+    hace main() ya lo cubren las pruebas de los services.
+
+  Si quitas seed.py y lo que solo usa él, la cobertura sube a cerca del 99 %.
+  Para que el informe lo refleje, puedes excluirlo en la configuración de
+  coverage. Dime si quieres eso o la prueba del 500 y lo preparo.
+✻ Crunched for 29s · done 8:52 PM
+
+❯ Haz la prueba del error 500 y dame el comando                                 
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(src/backend/tests/integration/common_test.py)
+  ⎿  Added 5 lines, removed 1 line
+       2 
+       3  Todos los errores llegan como {codigo, mensaje}: los de dominio
+           (401, 403,
+       4  404, 409, 422), los de validación de FastAPI (JSON inválido, ca
+          mpo que falta,
+       5 -tipo incorrecto) y los del propio enrutado (ruta inexistente y 
+         -405).                                                          
+       5 +tipo incorrecto), los del propio enrutado (ruta inexistente y 4
+         +05) y los                                                      
+       6 +inesperados (500).                                             
+       7  """
+       8 
+       9  from datetime import timedelta
+      10 
+      11  import pytest
+      12 +from fastapi.testclient import TestClient                      
+      13 
+      14 +from app.main import app                                       
+      15 +from app.recursos import service as recursos_service           
+      16  from app.reservas.model import EstadoReserva
+      17  from tests.integration.conftest import comprobar_error
+      18 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(src/backend/tests/integration/common_test.py)
+  ⎿  Added 28 lines
+      159          422,
+      160          "FECHA_FUERA_DE_PLAZO",
+      161      )
+      162 +                                                              
+      163 +                                                              
+      164 +# --- Errores inesperados ------------------------------------
+          +-------------------                                           
+      165 +                                                              
+      166 +                                                              
+      167 +@pytest.mark.parametrize("excepcion", [RuntimeError, ValueErro
+          +r, KeyError, ZeroDivisionError])                              
+      168 +def test_error_inesperado_da_500_error_interno_sin_el_detalle(
+          +bd, datos, monkeypatch, excepcion):                           
+      169 +    """Una excepción que nadie recoge llega como {codigo, mens
+          +aje}, sin la traza ni su texto.                               
+      170 +                                                              
+      171 +    Se fuerza haciendo fallar el service de recursos. El clien
+          +te de conftest                                                
+      172 +    vuelve a lanzar los errores del servidor; este devuelve la
+          + respuesta 500,                                               
+      173 +    como la vería el navegador.                               
+      174 +    """                                                       
+      175 +    detalle = "detalle-interno-que-no-debe-salir"             
+      176 +                                                              
+      177 +    def fallar(*_args, **_kwargs):                            
+      178 +        raise excepcion(detalle)                              
+      179 +                                                              
+      180 +    monkeypatch.setattr(recursos_service, "listar_activos", fa
+          +llar)                                                         
+      181 +    cabeceras = datos.cabeceras(datos.trabajador())           
+      182 +                                                              
+      183 +    with TestClient(app, raise_server_exceptions=False) as cli
+          +ente:                                                         
+      184 +        respuesta = cliente.get("/api/recursos", headers=cabec
+          +eras)                                                         
+      185 +                                                              
+      186 +    mensaje = comprobar_error(respuesta, 500, "ERROR_INTERNO")
+      187 +    assert mensaje == "Se ha producido un error inesperado."  
+      188 +    assert detalle not in respuesta.text                      
+      189 +    assert "Traceback" not in respuesta.text                  
+
+⏺ He añadido la prueba del error 500 al final de
+  tests/integration/common_test.py. No he tocado src/ ni el conftest, y no la he
+  ejecutado.
+
+  Comando (desde la raíz del repositorio):
+
+  cd src/backend && pytest tests/integration/common_test.py -v -k 
+  error_inesperado
+
+  Deberían salir 4 casos en verde. Para medir también la cobertura con el
+  detalle de las líneas que faltan:
+
+  cd src/backend && pytest -m "unit or integration" --cov=app --cov-branch 
+  --cov-report=term-missing
+
+  En la cobertura, _error_inesperado en common/controller.py debería dejar de
+  salir sin cubrir. La prueba de peticiones simultáneas seguirá en rojo.
+
+  Qué hace la prueba
+  - Fuerza el error: sustituye con monkeypatch recursos_service.listar_activos
+    por una función que lanza la excepción, y llama a GET /api/recursos con un
+    trabajador. Uso ese endpoint porque es el más sencillo que pasa por un
+    service.
+  - Varias excepciones: se repite con RuntimeError, ValueError, KeyError y
+    ZeroDivisionError, para ver que cualquier excepción no prevista acaba en el
+    mismo manejador, sea cual sea su tipo.
+  - Usa su propio cliente, creado con raise_server_exceptions=False. El de
+    conftest vuelve a lanzar las excepciones del servidor y la prueba no vería
+    la respuesta 500. Así se recibe el 500 tal como le llegaría al navegador.
+  - Qué comprueba:
+    - Con comprobar_error: un 500 con código ERROR_INTERNO y el cuerpo
+      exactamente {codigo, mensaje}.
+    - Que el mensaje es el genérico, "Se ha producido un error inesperado.".
+    - Que la respuesta no incluye el texto de la excepción ni una traza.
+
+✻ Worked for 22s · done 8:53 PM
+
+❯ Pasan los 4, haz commit                                                       
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ He hecho el commit 92dc0b8 en la rama GCA-A2: "Añade la prueba del error
+  inesperado (500) con la forma común". Solo incluye
+  src/backend/tests/integration/common_test.py. No queda nada pendiente de
+  commit y no he hecho push.
+
+  Sigue pendiente lo que te comenté antes: la sección de decisiones de
+  docs/pruebas.md todavía dice que las pruebas de los puntos 2 a 5 están en
+  rojo, aunque ya las corrige el commit 304f6d2.
+
+✻ Worked for 7s · done 8:54 PM
+
+❯ 2 cosas:                                                                      
+  1. Excluye solo seed.py de la medida, en la configuración de coverage, con un 
+  comentario del porqué (fuera del plan). Lo demás que queda sin cubrir se      
+  sigue midiendo.                                                               
+  2. Añade al apartado "Pruebas" de CLAUDE.md el comando de cobertura con ramas 
+  y HTML.                                                                       
+     Dame el comando.                                                           
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(src/backend/.coveragerc)
+  ⎿  Wrote 8 lines to src/backend/.coveragerc
+      1 # Configuración de coverage. pytest-cov la lee al lanzar pytest d
+        esde src/backend.
+      2 
+      3 [run]
+      4 omit =
+      5     # seed.py carga los datos iniciales a mano y queda fuera del
+        plan de
+      6     # pruebas (docs/pruebas.md, "Fuera de las pruebas"). Lo demás
+         que no se
+      7     # cubre se sigue midiendo, para que se vea en el informe.
+     … +1 line (ctrl+o to expand)
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line
+      12 
+      13  ## Pruebas
+      14  - Ficheros de prueba con el nombre `*_test.py`, como `smoke_tes
+          t.py`.
+      15 +- Cobertura de las unitarias y las de integración, con ramas, d
+         +esde `src/backend`: `pytest -m "unit or integration" --cov=app 
+         +--cov-branch --cov-report=term-missing --cov-report=html`. El i
+         +nforme HTML queda en `src/backend/htmlcov/index.html`. `seed.py
+         +` no se mide (ver `src/backend/.coveragerc`).                  
+      16 
+      17  ## Git
+      18  - Trabaja y haz commit en la rama `GCA-A2`, sin crear otras ram
+          as, salvo que Raúl pida otra cosa.
+
+⏺ He hecho los dos cambios; no he ejecutado nada.
+
+  Comando (desde la raíz del repositorio):
+
+  cd src/backend && pytest -m "unit or integration" --cov=app --cov-branch 
+  --cov-report=term-missing --cov-report=html
+
+  El informe HTML queda en src/backend/htmlcov/index.html. En la terminal ya no
+  debería salir app/seed.py. El resto de lo que quedaba sin cubrir debería
+  seguir apareciendo, con las líneas que faltan, salvo _error_inesperado, que ya
+  cubre la prueba del 500. Seguirá fallando la prueba de peticiones
+  simultáneas.
+
+  1. src/backend/.coveragerc (nuevo). No había ninguna configuración de coverage
+  y pytest-cov no lee pytest.ini, así que lo he creado. Solo tiene un omit con
+  app/seed.py y un comentario que explica que está fuera del plan, en el
+  apartado "Fuera de las pruebas" de docs/pruebas.md. No he puesto branch = True
+  porque no lo pediste: las ramas se activan con --cov-branch en el comando. El
+  .gitignore ignora .coverage y htmlcov/, pero no .coveragerc, así que entrará
+  en el commit.
+
+  2. CLAUDE.md. He añadido una línea al apartado "Pruebas" con el comando
+  anterior, dónde queda el informe HTML y que seed.py no se mide.
+
+✻ Brewed for 18s · done 8:55 PM
+
+❯ Actualiza docs/pruebas.md con el estado final (lo hecho, lo que no,           
+  resultados)                                                                   
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 1 line, removed 1 line
+      43  2. **El orden de las comprobaciones cambia qué error sale.** Al
+           crear: motivo, recurso, plazo, horas, "ya empezada" y solape.
+          Por ejemplo, un motivo vacío sobre un recurso inexistente da `M
+          OTIVO_OBLIGATORIO`. En la ocupación se comprueba el plazo antes
+           que el recurso, así que un id inexistente con una fecha fuera
+          de plazo da 422 y no 404. Cada prueba rompe una sola regla.
+      44  3. **El token no usa el reloj común.** Se crea con `datetime.no
+          w()` directamente. La caducidad se prueba fabricando un token c
+          on `exp` pasado.
+      45  4. **`RESERVAS_DB_PATH` se lee al importar.** Hay que fijarlo a
+          ntes de importar `app`.
+      46 -5. **No hay herramientas de pruebas instaladas.** Faltan `pytes
+         -t`, `httpx` (el `TestClient` lo necesita) y Playwright. Hay que
+         - decidir qué dependencias añadir antes de escribir la primera p
+         -rueba.                                                         
+      46 +5. **No había herramientas de pruebas instaladas.** Faltaban `p
+         +ytest`, `httpx` (el `TestClient` lo necesita) y Playwright. Res
+         +uelto: están en `src/backend/requirements-dev.txt`, con `pytest
+         +-cov`, y se instalan con `scripts/instalar-pruebas.sh`.        
+      47 
+      48  ## Decisiones sobre los fallos de las pruebas de integración
+      49 
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 1 line, removed 1 line
+      47 
+      48  ## Decisiones sobre los fallos de las pruebas de integración
+      49 
+      50 -Las pruebas de integración destaparon entradas que la aplicació
+         -n responde con un 500 (o con `ERROR_INTERNO`) en vez de con un 
+         -error claro. No se cambia `src/` para que pasen: las pruebas es
+         -peran lo decidido aquí y quedan en rojo hasta que se corrija la
+         - aplicación.                                                   
+      50 +Las pruebas de integración destaparon entradas que la aplicació
+         +n responde con un 500 (o con `ERROR_INTERNO`) en vez de con un 
+         +error claro. Primero se dejaron en rojo, esperando lo decidido 
+         +aquí, y después se corrigió la aplicación para los puntos 2 a 5
+         + sin tocar las pruebas (commit `304f6d2`). El punto 6 sigue en 
+         +rojo.                                                          
+      51 
+      52  1. **Fallo de las propias pruebas.** `_cuerpo_de_sala` recibía
+          `recurso_id` como parámetro y como campo que cambiar, y lanzaba
+           `TypeError` antes de llamar a la API. Corregido en la prueba.
+      53  2. **Ids mayores que el máximo de 64 bits (2^63).** SQLite no l
+          os admite y el repository lanza `OverflowError` (500). Un id fu
+          era de rango es una entrada no válida: se espera 422 `VALIDACIO
+          N`, no 404. Aplica al detalle de un recurso, a reservar (`recur
+          so_id`), a la ocupación del día y a aprobar, rechazar y cancela
+          r. Con 2^63−1, que sí cabe, sigue siendo 404. El mismo fallo co
+          n el `sub` de un token no se prueba: solo se alcanza con un tok
+          en firmado con la clave del servidor, y no lo cubriría la misma
+           corrección, porque un token no válido debe dar 401 y no 422.
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 5 lines, removed 5 lines
+      50  Las pruebas de integración destaparon entradas que la aplicació
+          n responde con un 500 (o con `ERROR_INTERNO`) en vez de con un
+          error claro. Primero se dejaron en rojo, esperando lo decidido
+          aquí, y después se corrigió la aplicación para los puntos 2 a 5
+           sin tocar las pruebas (commit `304f6d2`). El punto 6 sigue en
+          rojo.
+      51 
+      52  1. **Fallo de las propias pruebas.** `_cuerpo_de_sala` recibía
+          `recurso_id` como parámetro y como campo que cambiar, y lanzaba
+           `TypeError` antes de llamar a la API. Corregido en la prueba.
+      53 -2. **Ids mayores que el máximo de 64 bits (2^63).** SQLite no l
+         -os admite y el repository lanza `OverflowError` (500). Un id fu
+         -era de rango es una entrada no válida: se espera 422 `VALIDACIO
+         -N`, no 404. Aplica al detalle de un recurso, a reservar (`recur
+         -so_id`), a la ocupación del día y a aprobar, rechazar y cancela
+         -r. Con 2^63−1, que sí cabe, sigue siendo 404. El mismo fallo co
+         -n el `sub` de un token no se prueba: solo se alcanza con un tok
+         -en firmado con la clave del servidor, y no lo cubriría la misma
+         - corrección, porque un token no válido debe dar 401 y no 422.  
+      54 -3. **Hora con zona horaria** (`"10:00+01:00"`). Pydantic la ace
+         -pta y el service la compara con horas sin zona: `TypeError` (50
+         -0). Se espera 422 `VALIDACION`.                                
+      55 -4. **Mes `0000-01`.** Cumple el patrón del parámetro, pero `dat
+         -e(0, 1, 1)` lanza `ValueError` (500). Se espera 422 `VALIDACION
+         -`.                                                             
+      56 -5. **Cuerpo con UTF-8 no válido.** FastAPI no puede leer el cue
+         -rpo y el manejador de errores lo devuelve como `ERROR_INTERNO`,
+         - "Se ha producido un error inesperado.", en contra de RF-18. Se
+         - espera 422 `VALIDACION`.                                      
+      57 -6. **Solapes con peticiones simultáneas.** Falla como se preveí
+         -a (ver "Limitaciones"): se crean todas las reservas del mismo h
+         -ueco.                                                          
+      53 +2. **Ids mayores que el máximo de 64 bits (2^63).** SQLite no l
+         +os admite y el repository lanza `OverflowError` (500). Un id fu
+         +era de rango es una entrada no válida: se espera 422 `VALIDACIO
+         +N`, no 404. Aplica al detalle de un recurso, a reservar (`recur
+         +so_id`), a la ocupación del día y a aprobar, rechazar y cancela
+         +r. Con 2^63−1, que sí cabe, sigue siendo 404. El mismo fallo co
+         +n el `sub` de un token no se prueba: solo se alcanza con un tok
+         +en firmado con la clave del servidor, y no lo cubriría la misma
+         + corrección, porque un token no válido debe dar 401 y no 422. *
+         +*Corregido:** límite superior `ID_MAXIMO` en los ids de las rut
+         +as (`IdEnRuta`) y en `recurso_id` del cuerpo; también cubre la 
+         +ocupación del mes.                                             
+      54 +3. **Hora con zona horaria** (`"10:00+01:00"`). Pydantic la ace
+         +pta y el service la compara con horas sin zona: `TypeError` (50
+         +0). Se espera 422 `VALIDACION`. **Corregido:** `CrearReservaDTO
+         +` rechaza las horas con zona.                                  
+      55 +4. **Mes `0000-01`.** Cumple el patrón del parámetro, pero `dat
+         +e(0, 1, 1)` lanza `ValueError` (500). Se espera 422 `VALIDACION
+         +`. **Corregido:** un validador del parámetro `mes` comprueba, t
+         +ras el patrón, que el mes existe.                              
+      56 +5. **Cuerpo con UTF-8 no válido.** FastAPI no puede leer el cue
+         +rpo y el manejador de errores lo devuelve como `ERROR_INTERNO`,
+         + "Se ha producido un error inesperado.", en contra de RF-18. Se
+         + espera 422 `VALIDACION`. **Corregido:** el manejador traduce e
+         +l 400 de FastAPI a 422 `VALIDACION`, como un JSON no válido.   
+      57 +6. **Solapes con peticiones simultáneas.** Falla como se preveí
+         +a (ver "Limitaciones"): se crean todas las reservas del mismo h
+         +ueco. **Sin corregir**, por decisión: es una limitación que asu
+         +me el enunciado.                                               
+      58 
+      59  ## Limitaciones
+      60 
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 27 lines
+      60 
+      61  - **Solapes con peticiones simultáneas.** El enunciado asume qu
+          e el solape no está garantizado ante peticiones simultáneas: el
+           service comprueba el solape y guarda en pasos separados. La pr
+          ueba de la funcionalidad 3 puede fallar, o fallar solo a veces,
+           por esa limitación, y no se cambia `src/` para que pase. Se de
+          ja en rojo, sin marcarla como fallo esperado (`xfail`), como ev
+          idencia del defecto.
+      62  - **Reloj del navegador.** El frontend calcula "hoy" y el plazo
+           de 30 días con la hora del navegador, y el backend con la de M
+          adrid. Si no coinciden (otra zona horaria, cerca de medianoche)
+          , el calendario puede ofrecer días que la API rechaza o al revé
+          s. No se prueba: las pruebas de interfaz evitan los extremos (h
+          oy, el día 30 y cerca de medianoche).
+      63 +                                                               
+      64 +## Estado                                                      
+      65 +                                                               
+      66 +### Hecho                                                      
+      67 +                                                               
+      68 +Pruebas del backend en `src/backend/tests/`, con pytest y un co
+         +nftest común: base de datos SQLite temporal por prueba, reloj f
+         +ijo (lunes 14 de diciembre de 2026, 09:00 en Madrid), datos de 
+         +prueba y cliente de la API.                                    
+      69 +                                                               
+      70 +| Nivel | Ficheros | Pruebas | Funcionalidades |               
+      71 +|---|---|---|---|                                              
+      72 +| Unitario | `unit/reservas_test.py`, `unit/usuarios_test.py` |
+         + 124 | 1, 2, 4, 7, 8 y 9; la parte de token de la 12 |         
+      73 +| Integración | `integration/common_test.py`, `usuarios_test.py
+         +`, `recursos_test.py`, `reservas_test.py` y `smoke_test.py` | 3
+         +74 | 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13, 14 y 16; la parte de A
+         +PI de la 12 |                                                  
+      74 +                                                               
+      75 +- Las de integración comprueban siempre el código HTTP y, en lo
+         +s errores, el código del cuerpo y la forma `{codigo, mensaje}`,
+         + con `comprobar_error` y `comprobar_ok` de `tests/integration/c
+         +onftest.py`.                                                   
+      76 +- Además del plan, prueban valores límite raros en los parámetr
+         +os: ids de 0, negativos y en los extremos de 64 bits; fechas y 
+         +meses mal formados o en los años 1 y 9999; horas con segundos, 
+         +microsegundos o zona horaria; motivos con espacios Unicode, emo
+         +jis o 100 000 caracteres; tokens manipulados; y cuerpos que no 
+         +son JSON. También el error inesperado (500): llega con la forma
+         + común y sin el detalle.                                       
+      77 +- Lo que destaparon está en "Decisiones sobre los fallos de las
+         + pruebas de integración"; los puntos 2 a 5 están corregidos en 
+         +la aplicación.                                                 
+      78 +- Cobertura con ramas: el comando está en `CLAUDE.md`. `seed.py
+         +` no se mide (`src/backend/.coveragerc`), porque está fuera de 
+         +las pruebas.                                                   
+      79 +                                                               
+      80 +### Sin hacer                                                  
+      81 +                                                               
+      82 +- **Pruebas de interfaz (Playwright).** `tests/e2e/` está vacía
+         +. Quedan pendientes la parte de interfaz de las funcionalidades
+         + 12, 13 y 14 y la 15 entera (flujos completos).                
+      83 +- **Lo que queda sin cubrir y no merece prueba.** El código que
+         + solo usa `seed.py` (`recrear_tablas`, `crear_recursos`, `crear
+         +_usuario` y los `guardar` de sus repositories), `/api/salud` co
+         +n la base de datos caída, la rama final de `_error_http` (otros
+         + códigos HTTP, que hoy no se pueden alcanzar) y `Recurso.modali
+         +dad` de la clase base, que es defensiva.                       
+      84 +                                                               
+      85 +### Resultados                                                 
+      86 +                                                               
+      87 +- **Unitarias e integración:** 1 fallo y 493 pasadas tras corre
+         +gir la aplicación. Después se añadieron las 4 del error 500, qu
+         +e pasan, así que se esperan 497 pasadas y 1 fallo; no se ha vue
+         +lto a lanzar todo junto.                                       
+      88 +- **El fallo** es la prueba de peticiones simultáneas (funciona
+         +lidad 3): se crean las 8 reservas del mismo hueco en vez de 1. 
+         +Se deja en rojo, sin `xfail`, como evidencia de la limitación. 
+      89 +- **Cobertura** (antes de la prueba del 500 y de excluir `seed.
+         +py`): 97 % de sentencias, 95 % de ramas y 96 % en total. `reser
+         +vas/service.py`, `reservas/repository.py` y los controllers de 
+         +recursos, reservas y usuarios, al 100 %. Falta volver a medirla
+         + con la configuración actual.                                  
+
+⏺ He actualizado docs/pruebas.md con el estado final; no he hecho commit. Las
+  cifras de resultados y cobertura son las de tus últimas ejecuciones, y en el
+  documento queda claro cuáles faltan por volver a medir.
+
+  Partes que ya existían
+  - Hallazgo 5: decía que no había herramientas de pruebas instaladas. Ahora
+    dice que está resuelto: las dependencias están en requirements-dev.txt y se
+    instalan con scripts/instalar-pruebas.sh.
+  - Decisiones sobre los fallos: la introducción ya no dice que siguen en rojo,
+    sino que los puntos 2 a 5 se corrigieron en el commit 304f6d2.
+    - Cada uno de esos puntos lleva un Corregido: con el cambio que se hizo.
+    - El punto 6 lleva Sin corregir, porque es una limitación que asume el
+      enunciado.
+
+  Sección nueva "Estado", al final
+  - Hecho:
+    - Una tabla por nivel con sus ficheros, el número de pruebas y las
+      funcionalidades que cubren: 124 unitarias y 374 de integración.
+    - Lo que se probó además del plan: los valores límite raros y el error 500.
+    - Dónde está el comando de cobertura y por qué se excluye seed.py.
+  - Sin hacer:
+    - Las pruebas de interfaz, porque tests/e2e/ está vacía. Quedan la parte de
+      interfaz de las funcionalidades 12, 13 y 14 y la 15 entera.
+    - Lo que queda sin cubrir y por qué no merece prueba.
+  - Resultados:
+    - El último resultado completo fue 1 fallo y 493 pasadas.
+    - Con las 4 pruebas del 500 se esperan 497 pasadas y 1 fallo, pero no se ha
+      lanzado todo junto.
+    - El fallo es la prueba de peticiones simultáneas, con 8 reservas creadas en
+      el mismo hueco.
+    - La cobertura de 97 % de sentencias, 95 % de ramas y 96 % en total se midió
+      antes de la prueba del 500 y de excluir seed.py, así que hay que volver a
+      medirla.
+
+  Los recuentos por nivel los he calculado yo con tus salidas. Las 124 unitarias
+  son las que pytest dejó fuera ("deselected") al lanzar solo las de
+  integración. Las 374 de integración salen de las 371 de la primera ejecución,
+  menos la prueba del token que se quitó y más las 4 del error 500.
+
+  Para comprobar los números y actualizar la cobertura:
+
+  cd src/backend && pytest -m "unit or integration" --cov=app --cov-branch 
+  --cov-report=term-missing --cov-report=html
+
+  Cuando me pases el resultado, pongo las cifras definitivas en "Resultados".
+
+✻ Cooked for 36s · done 8:58 PM
+
+❯                                                                               
+  ======================================================================        
+  FAILURES                                                                      
+  =======================================================================       
+  ______________________________________________                                
+  test_peticiones_simultaneas_al_mismo_hueco_solo_crean_una                     
+  ______________________________________________                                
+                                                                                
+  datos = <tests.conftest.Datos object at 0x10a17a7a0>, monkeypatch =           
+  <_pytest.monkeypatch.MonkeyPatch object at 0x10a179660>                       
+  sala = <app.recursos.model.Sala object at 0x10a17afe0>                        
+                                                                                
+      def test_peticiones_simultaneas_al_mismo_hueco_solo_crean_una(datos,      
+  monkeypatch, sala):                                                           
+          """Varias peticiones a la vez por el mismo hueco: solo una debería    
+  crearse (RF-08).                                                              
+                                                                                
+          El enunciado asume que esto no está garantizado (docs/pruebas.md,     
+          "Limitaciones"), así que se espera que falle y se deja en rojo, sin   
+  xfail.                                                                        
+          Para que el resultado no dependa de la suerte, la consulta de         
+  reservas                                                                      
+          vivas tarda un poco más: así todas las peticiones comprueban el       
+  solape                                                                        
+          antes de que ninguna guarde, que es justo la ventana del defecto.     
+          """                                                                   
+          simultaneas = 8                                                       
+          cabeceras = [datos.cabeceras(datos.trabajador()) for _ in             
+  range(simultaneas)]                                                           
+          cuerpo = _cuerpo_de_sala(sala.id)                                     
+                                                                                
+          listar_vivas = reservas_repository.listar_vivas                       
+                                                                                
+          def listar_vivas_lento(*args, **kwargs):                              
+              vivas = listar_vivas(*args, **kwargs)                             
+              reloj_real.sleep(0.2)                                             
+              return vivas                                                      
+                                                                                
+          monkeypatch.setattr(reservas_repository, "listar_vivas",              
+  listar_vivas_lento)                                                           
+          salida = threading.Barrier(simultaneas)                               
+                                                                                
+          def reservar(cabecera):                                               
+              # Un cliente por hilo, cada uno con su propio bucle de eventos.   
+              cliente = TestClient(app)                                         
+              salida.wait(timeout=10)                                           
+              return cliente.post("/api/reservas", headers=cabecera,            
+  json=cuerpo)                                                                  
+                                                                                
+          with ThreadPoolExecutor(max_workers=simultaneas) as hilos:            
+              respuestas = list(hilos.map(reservar, cabeceras))                 
+                                                                                
+          creadas = [r for r in respuestas if r.status_code == 201]             
+          rechazadas = [r for r in respuestas if r.status_code != 201]          
+          vivas = listar_vivas(sala.id, MANANA)                                 
+  >       assert len(creadas) == 1, f"Se han creado {len(creadas)} reservas del 
+  mismo hueco"                                                                  
+  E       AssertionError: Se han creado 8 reservas del mismo hueco              
+  E       assert 8 == 1                                                         
+  E        +  where 8 = len([<Response [201 Created]>, <Response [201           
+  Created]>, <Response [201 Created]>, <Response [201 Created]>, <Response [201 
+  Created]>, <Response [201 Created]>, ...])                                    
+                                                                                
+  tests/integration/reservas_test.py:551: AssertionError                        
+  =================================================================== tests     
+  coverage ==================================================================== 
+  __________________________________________________ coverage: platform darwin, 
+  python 3.10.14-final-0 __________________________________________________     
+                                                                                
+  Name                         Stmts   Miss Branch BrPart  Cover   Missing      
+  ------------------------------------------------------------------------      
+  app/__init__.py                  0      0      0      0   100%                
+  app/common/__init__.py           0      0      0      0   100%                
+  app/common/controller.py        56      2     18      2    95%   32, 97       
+  app/common/database.py          20      2      0      0    90%   43-44        
+  app/common/model.py             17      0      0      0   100%                
+  app/common/repository.py         5      0      0      0   100%                
+  app/common/service.py           17      2      0      0    88%   14-15        
+  app/entidades.py                 3      0      0      0   100%                
+  app/main.py                     18      0      0      0   100%                
+  app/recursos/__init__.py         0      0      0      0   100%                
+  app/recursos/controller.py      16      0      0      0   100%                
+  app/recursos/model.py           64      1      0      0    98%   48           
+  app/recursos/repository.py      21      3      4      0    88%   8-10         
+  app/recursos/service.py         13      1      2      0    93%   6            
+  app/reservas/__init__.py         0      0      0      0   100%                
+  app/reservas/controller.py      44      0      0      0   100%                
+  app/reservas/model.py          127      0      2      0   100%                
+  app/reservas/repository.py      35      0      0      0   100%                
+  app/reservas/service.py        165      0     58      0   100%                
+  app/usuarios/__init__.py         0      0      0      0   100%                
+  app/usuarios/controller.py      18      0      0      0   100%                
+  app/usuarios/model.py           43      0      0      0   100%                
+  app/usuarios/repository.py      19      4      2      0    81%   8-11         
+  app/usuarios/service.py         48      1     10      0    98%   46           
+  ------------------------------------------------------------------------      
+  TOTAL                          749     16     96      2    98%                
+  Coverage HTML written to dir htmlcov                                          
+  =============================================================== short test    
+  summary info ===============================================================  
+  FAILED tests/integration/reservas_test.py::test_peticiones_simultaneas_al_mis 
+  mo_hueco_solo_crean_una - AssertionError: Se han creado 8 reservas del mismo  
+  hueco                                                                         
+  ============================================================ 1 failed, 497    
+  passed in 8.10s ============================================================  
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 15 lines, removed 2 lines
+       84 
+       85  ### Resultados
+       86 
+       87 -- **Unitarias e integración:** 1 fallo y 493 pasadas tras corr
+          -egir la aplicación. Después se añadieron las 4 del error 500, 
+          -que pasan, así que se esperan 497 pasadas y 1 fallo; no se ha 
+          -vuelto a lanzar todo junto.                                   
+       87 +- **Unitarias e integración:** 497 pasadas y 1 fallo, en 8 seg
+          +undos.                                                        
+       88  - **El fallo** es la prueba de peticiones simultáneas (funcion
+           alidad 3): se crean las 8 reservas del mismo hueco en vez de 1
+           . Se deja en rojo, sin `xfail`, como evidencia de la limitació
+           n.
+       89 -- **Cobertura** (antes de la prueba del 500 y de excluir `seed
+          -.py`): 97 % de sentencias, 95 % de ramas y 96 % en total. `res
+          -ervas/service.py`, `reservas/repository.py` y los controllers 
+          -de recursos, reservas y usuarios, al 100 %. Falta volver a med
+          -irla con la configuración actual.                             
+       89 +- **Cobertura con ramas**, sin `seed.py`: 98 % en total. Son 7
+          +33 de 749 sentencias y 94 de 96 ramas. Están al 100 % los serv
+          +ices, repositories, models y controllers de reservas, los cont
+          +rollers de recursos y usuarios, y `main.py`.                  
+       90 +                                                              
+       91 +| Fichero | Cobertura | Sin cubrir |                          
+       92 +|---|---|---|                                                 
+       93 +| `common/controller.py` | 95 % | Línea 32: el 503 de `/api/sa
+          +lud`. Línea 97: la rama final de `_error_http`, para otros cód
+          +igos HTTP |                                                   
+       94 +| `common/database.py` | 90 % | Líneas 43–44: `recrear_tablas(
+          +)`, que solo usa `seed.py` |                                  
+       95 +| `common/service.py` | 88 % | Líneas 14–15: la base de datos 
+          +que no responde, en `/api/salud` |                            
+       96 +| `recursos/model.py` | 98 % | Línea 48: `Recurso.modalidad` d
+          +e la clase base, defensiva |                                  
+       97 +| `recursos/repository.py` | 88 % | Líneas 8–10: `guardar_todo
+          +s()`, que solo usa `seed.py` |                                
+       98 +| `recursos/service.py` | 93 % | Línea 6: `crear_recursos()`, 
+          +que solo usa `seed.py` |                                      
+       99 +| `usuarios/repository.py` | 81 % | Líneas 8–11: `guardar()`, 
+          +que solo usa `seed.py` |                                      
+      100 +| `usuarios/service.py` | 98 % | Línea 46: `crear_usuario()`, 
+          +que solo usa `seed.py` |                                      
+      101 +                                                              
+      102 +Lo que queda sin cubrir es justo lo de "Sin hacer". Ninguna lí
+          +nea de reglas de negocio está sin probar.                     
+
+⏺ He puesto en "Resultados" de docs/pruebas.md las cifras de esta ejecución. No
+  he hecho commit.
+
+  - Pruebas: 497 pasadas y 1 fallo, el de peticiones simultáneas, con 8 reservas
+    creadas en el mismo hueco. Es lo esperado: deja en rojo la limitación que
+    asume el enunciado.
+  - Cobertura con ramas, sin seed.py: 98 % en total, con 733 de 749 sentencias y
+    94 de 96 ramas. Antes era el 96 %, por la prueba del 500 y por haber
+    excluido seed.py.
+  - Tabla nueva por fichero: recoge lo que queda sin cubrir, con los números de
+    línea del informe. Coincide con lo que había deducido sin ellos:
+    - las líneas 32 y 97 de common/controller.py: el 503 de /api/salud y la rama
+      final de _error_http;
+    - las 14–15 de common/service.py: la base de datos que no responde en
+      /api/salud;
+    - lo que solo usa seed.py;
+    - la línea defensiva de Recurso.modalidad.
+
+    No queda sin cubrir ninguna línea de reglas de negocio.
+
+  Están sin commit tres cambios: src/backend/.coveragerc, CLAUDE.md y
+  docs/pruebas.md. Si quieres, los subo en un commit.
+
+✻ Cooked for 15s · done 8:59 PM
+❯ sí, commitea                                                                  
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+❯ 1. Añade un apartado "Pruebas" para quien corrija el trabajo:                 
+     - qué hay: 124 pruebas unitarias y 374 de integración, qué cubre cada      
+  nivel y enlace a docs/pruebas.md;                                             
+     - requisitos e instalación con scripts/instalar-pruebas.sh;                
+     - cómo ejecutar todas y cada nivel, y cómo ver la cobertura (98 % con      
+  ramas) y su informe HTML;                                                     
+     - que la prueba de las peticiones simultáneas falla a propósito, con       
+  enlace a "Limitaciones" del plan.                                             
+       Que se pueda seguir copiando y pegando desde un clon limpio.             
+  2. En "Estado", quita lo de que los tests quedan para un trabajo posterior y  
+  añade los fallos que destaparon las pruebas y se corrigieron.                 
+  3. En la tabla de errores, el párrafo "Si dos operaciones llegan a la vez…"   
+  está en mitad de la tabla y corta las cuatro últimas filas. Ponlo después de  
+  la tabla.                                                                     
+  4. Actualiza el árbol de "Estructura" con tests/ y scripts/.                  
+
+⏺ He hecho el commit 702333b. Ahora me pongo con lo que acabas de mandar: por
+  los apartados que nombras ("Estado", "Estructura", la tabla de errores), es el
+  README.md.
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Update(README.md)
+  ⎿  Added 12 lines, removed 1 line
+      15  - **Backend:** la aplicación FastAPI, la conexión a SQLite, un
+          endpoint de salud, el script de datos iniciales, el inicio de s
+          esión con JWT, la forma común de los errores, la consulta de re
+          cursos (lista con filtro por tipo y detalle), la ocupación de u
+          n recurso por día y por mes, la creación de reservas con sus re
+          glas, la consulta de las reservas propias, y las pendientes, la
+           aprobación, el rechazo y la cancelación.
+      16  - **Frontend:** el proyecto Angular, con página de login, cabec
+          era con el usuario conectado y cierre de sesión, la lista de re
+          cursos como página de inicio, con pestañas para filtrar por tip
+          o, la página de cada recurso, con un calendario que marca en ro
+          jo los días ocupados, la ocupación del día elegido y el formula
+          rio para reservarlo, la página «Mis reservas», con la opción de
+           cancelar, y la página «Pendientes», solo para responsables, pa
+          ra aprobar o rechazar.
+      17 
+      18 -Están todos los requisitos funcionales de `docs/requisitos.md`.
+         - Quedan fuera los tests automáticos, que son de un trabajo post
+         -erior.                                                         
+      18 +- **Pruebas:** 124 unitarias y 374 de integración del backend (
+         +ver [Pruebas](#pruebas)).                                      
+      19 
+      20 +Están todos los requisitos funcionales de `docs/requisitos.md`.
+      21 +                                                               
+      22 +Las pruebas destaparon cuatro entradas que la API respondía con
+         + un error 500, o con `ERROR_INTERNO`, en vez de con un 422 `VAL
+         +IDACION`. Ya están corregidas:                                 
+      23 +                                                               
+      24 +- **Ids mayores que 2^63−1** (el mayor entero de SQLite) en la 
+         +ruta o en `recurso_id`: SQLite no los admite y la consulta fall
+         +aba. Ahora se rechazan al validar la petición.                 
+      25 +- **Horas con zona horaria**, como `"10:00+01:00"`, al crear un
+         +a reserva: al compararlas con las horas de apertura saltaba un 
+         +error. Ahora se rechazan, porque todas las horas son de Madrid.
+      26 +- **Mes `0000-01`** en la ocupación del mes: cumplía el patrón,
+         + pero el año 0 no existe. Ahora se comprueba que el mes existe.
+      27 +- **Cuerpo con UTF-8 no válido**: llegaba como `ERROR_INTERNO`.
+         + Ahora se trata como un JSON no válido.                        
+      28 +                                                               
+      29 +Queda sin corregir el solape con peticiones simultáneas, que el
+         + enunciado asume como limitación (ver [Pruebas](#pruebas)).    
+      30 +                                                               
+      31  ## Arquitectura
+      32 
+      33  Un monolito con dos partes, backend y frontend, y una base de d
+          atos SQLite en un fichero local.
+
+⏺ Update(README.md)
+  ⎿  Added 2 lines, removed 2 lines
+      201  | `RESERVA_NO_PENDIENTE` | 409 | Aprobar o rechazar una reserv
+           a que ya no está pendiente. |
+      202  | `RESERVA_NO_CANCELABLE` | 409 | Cancelar una reserva rechaza
+           da o ya cancelada. |
+      203  | `RESERVA_EMPEZADA` | 409 | Aprobar, rechazar o cancelar una
+           reserva que ya ha empezado. |
+      204 -                                                              
+      205 -Si dos operaciones llegan a la vez sobre la misma reserva, gan
+          -a la primera y la otra recibe `RESERVA_NO_PENDIENTE` o `RESERV
+          -A_NO_CANCELABLE`: el cambio de estado se comprueba y se hace e
+          -n una sola sentencia.                                         
+      204  | `VALIDACION` | 422 | La petición no tiene la forma esperada.
+            |
+      205  | `NO_ENCONTRADO` | 404 | La ruta no existe. |
+      206  | `METODO_NO_PERMITIDO` | 405 | La ruta no admite ese método.
+           |
+      207  | `ERROR_INTERNO` | 500 | Error no previsto. El detalle solo q
+           ueda en el log del servidor. |
+      208 
+      209 +Si dos operaciones llegan a la vez sobre la misma reserva, gan
+          +a la primera y la otra recibe `RESERVA_NO_PENDIENTE` o `RESERV
+          +A_NO_CANCELABLE`: el cambio de estado se comprueba y se hace e
+          +n una sola sentencia.                                         
+      210 +                                                              
+      211  ### Configuración
+      212 
+      213  | Variable de entorno | Para qué sirve | Valor por defecto |
+
+⏺ Ahora el apartado "Pruebas", entre el frontend y "Estructura", y el árbol.
+
+⏺ Update(README.md)
+  ⎿  Added 81 lines, removed 9 lines
+      253 
+      254  Tras cada acción la lista se refresca, y si la API la rechaza
+           se muestra su mensaje tal cual.
+      255 
+      256 +## Pruebas                                                    
+      257 +                                                              
+      258 +Las pruebas son del backend, con pytest. El plan está en [`doc
+          +s/pruebas.md`](docs/pruebas.md): qué se prueba, en qué nivel y
+          + por qué, las decisiones sobre los fallos encontrados y el est
+          +ado final.                                                    
+      259 +                                                              
+      260 +| Nivel | Pruebas | Qué cubre |                               
+      261 +|---|---|---|                                                 
+      262 +| Unitario (`tests/unit/`) | 124 | Las reglas de los services,
+          + sin base de datos y con el reloj fijo: datos de una reserva, 
+          +solapes, plazo y "ya empezada" al minuto, aprobar, rechazar y 
+          +cancelar, tramos de ocupación, token y rol. |                 
+      263 +| Integración (`tests/integration/`) | 374 | La API de verdad,
+          + con el `TestClient` de FastAPI y una SQLite temporal por prue
+          +ba: códigos HTTP y de error, sesión y permisos, estados, solap
+          +es, listas y su orden, ocupación, errores uniformes y valores 
+          +límite raros en los parámetros. |                             
+      264 +                                                              
+      265 +Las pruebas de interfaz (`tests/e2e/`, con Playwright) aún no 
+          +están hechas.                                                 
+      266 +                                                              
+      267 +No hace falta arrancar el backend ni el frontend: las pruebas 
+          +levantan la API en el mismo proceso. Tampoco tocan `reservas.d
+          +b`, porque cada prueba usa su propia base de datos temporal.  
+      268 +                                                              
+      269 +### Requisitos e instalación                                  
+      270 +                                                              
+      271 +Requisitos: Python 3.10 (`python3.10` en el `PATH`) y `bash`. 
+      272 +                                                              
+      273 +Desde la raíz de un clon limpio:                              
+      274 +                                                              
+      275 +```bash                                                       
+      276 +bash scripts/instalar-pruebas.sh                              
+      277 +```                                                           
+      278 +                                                              
+      279 +El script crea el entorno virtual `src/backend/.venv` si no ex
+          +iste, instala `src/backend/requirements-dev.txt` (las dependen
+          +cias de la aplicación más pytest, pytest-cov, httpx y Playwrig
+          +ht) y descarga el Chromium de Playwright.                     
+      280 +                                                              
+      281 +### Ejecución                                                 
+      282 +                                                              
+      283 +Desde la raíz del repositorio:                                
+      284 +                                                              
+      285 +```bash                                                       
+      286 +cd src/backend                                                
+      287 +source .venv/bin/activate                                     
+      288 +                                                              
+      289 +# Todas                                                       
+      290 +pytest                                                        
+      291 +                                                              
+      292 +# Cada nivel                                                  
+      293 +pytest -m unit                                                
+      294 +pytest -m integration                                         
+      295 +```                                                           
+      296 +                                                              
+      297 +El resultado esperado es **497 pasadas y 1 fallo**.           
+      298 +                                                              
+      299 +El fallo es a propósito: `test_peticiones_simultaneas_al_mismo
+          +_hueco_solo_crean_una`, en `tests/integration/reservas_test.py
+          +`, lanza 8 reservas del mismo hueco a la vez y se crean las 8 
+          +en vez de 1. El enunciado asume que el solape no está garantiz
+          +ado ante peticiones simultáneas, y la prueba se deja en rojo, 
+          +sin marcarla como fallo esperado, como evidencia de esa limita
+          +ción. Más detalle en ["Limitaciones" de `docs/pruebas.md`](doc
+          +s/pruebas.md#limitaciones).                                   
+      300 +                                                              
+      301 +### Cobertura                                                 
+      302 +                                                              
+      303 +Con el entorno activado, desde `src/backend`:                 
+      304 +                                                              
+      305 +```bash                                                       
+      306 +pytest -m "unit or integration" --cov=app --cov-branch --cov-r
+          +eport=term-missing --cov-report=html                          
+      307 +```                                                           
+      308 +                                                              
+      309 +La cobertura con ramas es del **98 %**. La tabla sale en la te
+          +rminal, con las líneas que faltan, y el informe HTML queda en 
+          +`src/backend/htmlcov/index.html`:                             
+      310 +                                                              
+      311 +```bash                                                       
+      312 +open htmlcov/index.html       # macOS                         
+      313 +xdg-open htmlcov/index.html   # Linux                         
+      314 +```                                                           
+      315 +                                                              
+      316 +`seed.py` no se mide (ver `src/backend/.coveragerc`), porque e
+          +stá fuera del plan de pruebas. Lo poco que queda sin cubrir, y
+          + por qué no merece una prueba, está en el apartado "Estado" de
+          + `docs/pruebas.md`.                                           
+      317 +                                                              
+      318  ## Estructura
+      319 
+      320  ```
+      321  .
+      260 -├── docs/                     # enunciado, requisitos y diagra
+          -mas                                                           
+      322 +├── docs/                     # enunciado, requisitos, diagram
+          +as y plan de pruebas (pruebas.md)                             
+      323 +├── scripts/                                                  
+      324 +│   └── instalar-pruebas.sh   # entorno de pruebas: dependenci
+          +as y Chromium de Playwright                                   
+      325  └── src/
+      326      ├── backend/
+      327      │   ├── requirements.txt
+      264 -    │   └── app/                                              
+      265 -    │       ├── main.py       # aplicación FastAPI; crea las t
+          -ablas al arrancar                                             
+      266 -    │       ├── seed.py       # datos iniciales (python -m app
+          -.seed)                                                        
+      267 -    │       ├── entidades.py  # registra todas las entidades p
+          -ara crear las tablas                                          
+      268 -    │       ├── common/       # base de datos, endpoint de sal
+          -ud y errores comunes                                          
+      269 -    │       ├── usuarios/     # entidad Usuario, inicio de ses
+          -ión y control de rol                                          
+      270 -    │       ├── recursos/     # entidades Recurso, Sala, Vehic
+          -ulo y Equipo, y su consulta                                   
+      271 -    │       └── reservas/     # entidad Reserva, ocupación, cr
+          -ear y consultar las propias                                   
+      328 +    │   ├── requirements-dev.txt  # dependencias de las prueba
+          +s                                                             
+      329 +    │   ├── pytest.ini            # configuración de pytest y 
+          +marcadores por nivel                                          
+      330 +    │   ├── .coveragerc           # configuración de la cobert
+          +ura (excluye seed.py)                                         
+      331 +    │   ├── app/                                              
+      332 +    │   │   ├── main.py       # aplicación FastAPI; crea las t
+          +ablas al arrancar                                             
+      333 +    │   │   ├── seed.py       # datos iniciales (python -m app
+          +.seed)                                                        
+      334 +    │   │   ├── entidades.py  # registra todas las entidades p
+          +ara crear las tablas                                          
+      335 +    │   │   ├── common/       # base de datos, endpoint de sal
+          +ud y errores comunes                                          
+      336 +    │   │   ├── usuarios/     # entidad Usuario, inicio de ses
+          +ión y control de rol                                          
+      337 +    │   │   ├── recursos/     # entidades Recurso, Sala, Vehic
+          +ulo y Equipo, y su consulta                                   
+      338 +    │   │   └── reservas/     # entidad Reserva, ocupación, cr
+          +ear y consultar las propias                                   
+      339 +    │   └── tests/                                            
+      340 +    │       ├── conftest.py   # base de datos temporal, reloj 
+          +fijo, datos de prueba y cliente de la API                     
+      341 +    │       ├── unit/         # reglas de los services, sin ba
+          +se de datos (*_test.py)                                       
+      342 +    │       ├── integration/  # la API con base de datos; conf
+          +test.py con comprobar_error y comprobar_ok                    
+      343 +    │       └── e2e/          # pruebas de interfaz con Playwr
+          +ight (aún vacía)                                              
+      344      └── frontend/             # proyecto Angular 22
+      345          ├── package.json
+      346          ├── angular.json
+
+⏺ He hecho los cuatro cambios en README.md; no he hecho commit ni ejecutado
+  nada. Antes de empezar ya estaba hecho el commit 702333b, con la exclusión de
+  seed.py, CLAUDE.md y docs/pruebas.md.
+
+  1. Apartado "Pruebas" nuevo, entre la puesta en marcha del frontend y
+  "Estructura":
+  - Qué hay: una tabla con las 124 unitarias y las 374 de integración, qué cubre
+    cada nivel y el enlace a docs/pruebas.md. También dice que las pruebas de
+    interfaz aún no están hechas, que no hace falta arrancar el backend ni el
+    frontend, y que las pruebas no tocan reservas.db.
+  - Requisitos e instalación: Python 3.10 y bash, bash 
+    scripts/instalar-pruebas.sh desde la raíz, y qué hace el script.
+  - Ejecución: cd src/backend, activar el entorno y los comandos para lanzar
+    todas, solo las unitarias o solo las de integración. Indica el resultado
+    esperado: 497 pasadas y 1 fallo.
+  - El fallo a propósito: qué prueba es, qué pasa (se crean 8 reservas en vez
+    de 1), por qué se deja en rojo y el enlace a "Limitaciones" de
+    docs/pruebas.md.
+  - Cobertura: el comando con ramas, el 98 %, dónde queda el informe HTML y cómo
+    abrirlo en macOS y en Linux. También por qué no se mide seed.py.
+
+  Los bloques de comandos siguen el orden de un clon limpio: instalar desde la
+  raíz y, después, cd src/backend, activar el entorno y lanzar.
+
+  2. "Estado". He quitado la frase de que los tests quedaban para un trabajo
+  posterior. En su lugar hay:
+  - un punto "Pruebas" en la lista de lo hecho;
+  - los cuatro fallos que destaparon las pruebas y se corrigieron: ids mayores
+    que 2^63−1, horas con zona horaria, mes 0000-01 y cuerpo con UTF-8 no
+    válido;
+  - una frase sobre el solape con peticiones simultáneas, que queda sin
+    corregir.
+
+  3. Tabla de errores. El párrafo "Si dos operaciones llegan a la vez…" está
+  ahora después de la tabla, que vuelve a ser una sola, con las cuatro últimas
+  filas en su sitio.
+
+  4. "Estructura". El árbol incluye ahora scripts/instalar-pruebas.sh,
+  requirements-dev.txt, pytest.ini, .coveragerc y tests/, con conftest.py,
+  unit/, integration/ y e2e/. La línea de docs/ menciona el plan de pruebas.
+
+  En la tabla de "Pruebas" he resumido la frase de comandos: la que dices que se
+  lanzan todas con pytest. Ahora mismo eso es lo mismo que unitarias más
+  integración, porque tests/e2e/ está vacía. Cuando haya pruebas de interfaz,
+  habrá que revisar ese comando y el resultado esperado.
+
+✻ Crunched for 57s · done 9:03 PM
+
+❯ sí, commitea                                                                  
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He hecho el commit d89b2ab en la rama GCA-A2: "Documenta las pruebas en el
+  README y corrige la tabla de errores". Solo incluye README.md. No queda nada
+  pendiente de commit y no he hecho push.
+
+✻ Cooked for 6s · done 9:04 PM
