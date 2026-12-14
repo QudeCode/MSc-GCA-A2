@@ -1,0 +1,2519 @@
+ ▐▛███▛█   Claude Code v2.1.346
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   ~/master/GCA/GCA-A2
+
+
+❯ Este repositorio es ahora el del segundo trabajo: partiendo de la aplicación  
+  que ya está hecha, hay que crear un entorno de pruebas completo (unitarias,   
+  de integración y de interfaz). Todo el código de las pruebas lo generas tú, y 
+  yo te dirijo                                                                  
+                                                                                
+  Actualiza CLAUDE.md para este trabajo, sin tocar nada más:                    
+  - Quita la regla "Sin tests" y cambia la descripción del trabajo.             
+  - Añade: no cambies el código de la aplicación (src/) para que pase un test.  
+  Arreglar el proyecto no es el objetivo de este trabajo.                       
+  - Añade un apartado "Pruebas", vacío por ahora                                
+
+  Read 1 file, listed 1 directory · 1 failed (ctrl+o to expand)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line, removed 1 line
+      1  # Reservas de recursos compartidos
+      2 
+      3 -Trabajo de máster: todo el código lo genera Claude y Raúl lo dir
+        -ige. El diseño está en `docs/enunciado.md`, `docs/requisitos.md`
+        - y `docs/diagramas/`.                                           
+      3 +Trabajo de máster: partiendo de la aplicación ya hecha, crear un
+        + entorno de pruebas completo (unitarias, de integración y de int
+        +erfaz). Todo el código de las pruebas lo genera Claude y Raúl lo
+        + dirige. El diseño de la aplicación está en `docs/enunciado.md`,
+        + `docs/requisitos.md` y `docs/diagramas/`.                      
+      4 
+      5  ## Cómo trabajar
+      6  - No trabajes de forma autónoma: haz lo que pide cada mensaje y
+         para. No planifiques la aplicación, no encadenes pasos y no uses
+          subagentes.
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 3 lines, removed 1 line
+       8  - El diseño es de Raúl. Si el código necesita algo que no está
+          en `docs/`, pregunta antes.
+       9  - Pregunta antes de añadir una dependencia, borrar código o toc
+          ar algo que no se ha pedido.
+      10  - Si te apartas de lo pedido, dilo al terminar.
+      11 -- Sin tests: son de un trabajo posterior.                      
+      11 +- No cambies el código de la aplicación (`src/`) para que pase 
+         +un test. Arreglar el proyecto no es el objetivo de este trabajo
+         +.                                                              
+      12 
+      13 +## Pruebas                                                     
+      14 +                                                               
+      15  ## Git
+      16  - Trabaja y haz commit directamente en `main`, sin crear ramas,
+           salvo que Raúl pida otra cosa.
+      17 
+
+⏺ He actualizado CLAUDE.md y no he tocado nada más:
+
+  - Descripción: ahora dice que, partiendo de la aplicación ya hecha, hay que
+    crear un entorno de pruebas completo (unitarias, de integración y de
+    interfaz), que el código de las pruebas lo genero yo y que tú lo diriges.
+  - "Cómo trabajar": he quitado "Sin tests" y en su lugar he puesto la regla de
+    no cambiar el código de la aplicación (src/) para que pase un test.
+  - "Pruebas": apartado nuevo y vacío, entre "Cómo trabajar" y "Git".
+
+  Hay un cambio que no pediste: en la frase del diseño he escrito "El diseño de
+  la aplicación está…", para que no parezca que docs/ describe el diseño de las
+  pruebas.
+
+  No he hecho commit.
+
+✻ Brewed for 12s · done 9:31 AM
+
+❯ haz commit, y quiero que lo hagamos en una rama GCA-A2.                       
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He creado la rama GCA-A2 a partir de main y he hecho ahí el commit df67747
+  "Adapta CLAUDE.md al trabajo de pruebas". No he hecho push.
+
+  En CLAUDE.md, el apartado "Git" sigue diciendo que se trabaja y se hace commit
+  directamente en main, sin ramas. ¿Lo cambio para que diga que se trabaja en
+  GCA-A2?
+
+✻ Churned for 5s · done 9:33 AM
+
+❯ sí, cámbialo para que diga GCA-A2                                             
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line, removed 1 line
+      13  ## Pruebas
+      14 
+      15  ## Git
+      16 -- Trabaja y haz commit directamente en `main`, sin crear ramas,
+         - salvo que Raúl pida otra cosa.                                
+      16 +- Trabaja y haz commit en la rama `GCA-A2`, sin crear otras ram
+         +as, salvo que Raúl pida otra cosa.                             
+      17 
+      18  ## Nombres
+      19  - Nombres del dominio en español: `Reserva`, `Recurso`, `motivo
+          _rechazo`...
+
+⏺ He cambiado el apartado "Git" de CLAUDE.md. Ahora dice: "Trabaja y haz commit
+  en la rama GCA-A2, sin crear otras ramas, salvo que Raúl pida otra cosa."
+
+  Esta vez no he hecho commit porque no lo pediste. ¿Quieres que lo haga en
+  GCA-A2?
+
+✻ Worked for 4s · done 9:33 AM
+
+❯ sí, haz commit                                                                
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He hecho el commit 84ca135 "Indica en CLAUDE.md que se trabaja en la rama
+  GCA-A2" en la rama GCA-A2. No queda nada sin guardar y no he hecho push.
+
+✻ Brewed for 3s · done 9:33 AM
+
+❯ Antes de escribir ninguna prueba quiero analizar la aplicación (no toques     
+  código ahora). Lee docs/pruebas.md (son las pruebas que propongo, creo que    
+  son las suficientes para hacer un trabajo completo), docs/enunciado.md (sobre 
+  todo las Aclaraciones), docs/requisitos.md y el código de src/backend y       
+  src/frontend, y dame:                                                         
+  1. Las funcionalidades que que validar (dame feedback de las que propongo),   
+  cada una con los requisitos (RF-xx) de los que sale                           
+  2. Para cada una, una prioridad (alta, media o baja)                          
+  3. En qué nivel la probarías: unitario, integración (API con base de datos) o 
+  interfaz (navegador), y por qué.                                              
+  4. Si dejarías fuera alguna de las pruebas y por qué                          
+                                                                                
+  haz una tabla con los campos: #, Funcionalidad, RF relacionados, Prioridad,   
+  Nivel, Casos clave.                                                           
+
+  Read 3 files, listed 1 directory (ctrl+o to expand)
+
+⏺ Now the backend.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Now the frontend.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ He leído los cuatro documentos y todo el código de src/backend y src/frontend.
+  No he tocado ningún fichero.
+
+  Tu lista cubre casi todo. Cambiaría tres cosas:
+  - Quitar la 3 ("Solapes con peticiones simultáneas"). El enunciado dice que el
+    solape no está garantizado ante peticiones simultáneas y que es una
+    limitación asumida. Una prueba de eso fallaría o saldría unas veces sí y
+    otras no, y no podemos cambiar src/ para arreglarlo.
+  - Poner en su lugar "Operaciones que coinciden sobre la misma reserva". Es la
+    concurrencia que la aplicación sí promete ("gana la primera y la otra recibe
+    el error de estado"), y no estaba en tu lista. Se puede probar de forma
+    repetible.
+  - Añadir una 16, de prioridad baja, para la lógica propia del frontend:
+    fechas, calendario y lo que envía el formulario.
+
+  Tabla
+
+  #: 1
+  Funcionalidad: Validar los datos de una reserva
+  RF relacionados: RF-06, RF-07
+  Prioridad: Alta
+  Nivel: Unitario (service), más 2 o 3 de integración
+  Casos clave: Motivo vacío o solo con espacios. Motivo de 200 caracteres vale
+    y de 201 no (cuenta tras quitar espacios a los lados). Sala sin horas.
+    Vehículo o equipo con horas. Hora 10:30. Horas fuera de 08–20: 07–09 y
+    19–21. 08:00–20:00 vale. Fin igual o anterior al inicio. En integración:
+    cuerpo sin motivo, u hora "25:00", da 422 VALIDACION
+  ────────────────────────────────────────
+  #: 2
+  Funcionalidad: Impedir solapes
+  RF relacionados: RF-08
+  Prioridad: Alta
+  Nivel: Unitario e integración
+  Casos clave: Coincidencia total. Solape parcial por delante y por detrás.
+    Una reserva dentro de otra y al revés. Contiguas (10–12 y 12–13) no se
+    solapan. Una de día completo choca con cualquiera del mismo día. En
+    integración: pendiente y aprobada bloquean; rechazada y cancelada no; otro
+    recurso u otro día no
+  ────────────────────────────────────────
+  #: 3
+  Funcionalidad: Solapes con peticiones simultáneas → Operaciones que
+    coinciden
+  RF relacionados: Aclaraciones, RF-14, RF-15, RF-17
+  Prioridad: Media
+  Nivel: Integración
+  Casos clave: Aprobar o rechazar una reserva ya resuelta o cancelada da 409
+    RESERVA_NO_PENDIENTE. Cancelar una rechazada da 409 RESERVA_NO_CANCELABLE.
+    Dos cambiar_estado seguidos sobre la misma reserva, con la BD real: solo
+    el primero devuelve True
+  ────────────────────────────────────────
+  #: 4
+  Funcionalidad: Ventana para reservar
+  RF relacionados: RF-09
+  Prioridad: Alta
+  Nivel: Unitario con reloj fijo
+  Casos clave: Ayer no. Hoy+30 sí, hoy+31 no. Sala de hoy a las 10:00: a las
+    09:59 sí, a las 10:00 no. Día completo de hoy: a las 07:59 sí, a las 08:00
+    no. Distinguir FECHA_FUERA_DE_PLAZO de RESERVA_YA_EMPEZADA. Cambio de día
+    en Madrid frente a UTC (23:30 UTC ya es el día siguiente en Madrid)
+  ────────────────────────────────────────
+  #: 5
+  Funcionalidad: Recurso inactivo o inexistente
+  RF relacionados: RF-10, RF-03
+  Prioridad: Media
+  Nivel: Integración
+  Casos clave: Reservar, ver el detalle o la ocupación de un recurso inactivo
+    o de un id inexistente da 404 RECURSO_NO_ENCONTRADO. Las reservas que ya
+    tenía un recurso inactivo siguen en "Mis reservas"
+  ────────────────────────────────────────
+  #: 6
+  Funcionalidad: Estado inicial según el rol
+  RF relacionados: RF-11, RF-12
+  Prioridad: Alta
+  Nivel: Integración
+  Casos clave: La de un trabajador queda PENDIENTE, sin resuelta_por. La de un
+    responsable queda APROBADA, con resuelta_por = él y resuelta_en =
+    creada_en. Las dos ocupan el recurso
+  ────────────────────────────────────────
+  #: 7
+  Funcionalidad: Aprobar y rechazar
+  RF relacionados: RF-14, RF-15
+  Prioridad: Alta
+  Nivel: Reglas en unitario; permisos y cambio de estado en integración
+  Casos clave: Aprobar guarda resuelta_por y resuelta_en. El motivo del
+    rechazo lo ve el solicitante. Motivo de rechazo vacío o de 201 caracteres
+    da 422. Reserva inexistente da 404. No pendiente da 409. Ya empezada da
+    409 RESERVA_EMPEZADA. Un trabajador recibe 403. La reserva propia solo se
+    puede probar en unitario (ver más abajo)
+  ────────────────────────────────────────
+  #: 8
+  Funcionalidad: Cancelar
+  RF relacionados: RF-17
+  Prioridad: Alta
+  Nivel: Unitario e integración
+  Casos clave: Pendiente y aprobada se cancelan. Rechazada o cancelada da 409.
+    Ajena da 403 RESERVA_AJENA, también para un responsable. Ya empezada da
+    409. Después de cancelar, el tramo vuelve a estar libre y se puede
+    reservar otra vez. se_puede_cancelar coincide con todo esto
+  ────────────────────────────────────────
+  #: 9
+  Funcionalidad: Ocupación de un día y de un mes
+  RF relacionados: RF-05
+  Prioridad: Día: alta. Mes: media
+  Nivel: Tramos en unitario con reloj; endpoints en integración
+  Casos clave: Una sala tiene 12 tramos (08–20); un vehículo o un equipo, 1.
+    Pendiente y aprobada ocupan; rechazada y cancelada no. Una reserva de 10 a
+    12 ocupa 2 tramos. Hoy, lo ya empezado sale ocupado aunque no haya
+    reserva. Fecha pasada o a +31 días da 422. En el mes: solo vienen los días
+    en plazo, y un día sale ocupado solo con los 12 tramos ocupados. Mes
+    entero fuera de plazo da 422 FECHA_FUERA_DE_PLAZO. mes=2026-13 da 422
+    VALIDACION
+  ────────────────────────────────────────
+  #: 10
+  Funcionalidad: Lista de pendientes
+  RF relacionados: RF-13
+  Prioridad: Media
+  Nivel: Integración con reloj fijo
+  Casos clave: Salen las de todos los usuarios. Ordenadas por fecha y hora de
+    inicio. No salen aprobadas, rechazadas ni canceladas. Una pendiente que ya
+    ha empezado deja de salir, y en "Mis reservas" sigue pendiente y sin poder
+    cancelarse. Un trabajador recibe 403. Trae solicitante_nombre
+  ────────────────────────────────────────
+  #: 11
+  Funcionalidad: Mis reservas
+  RF relacionados: RF-16
+  Prioridad: Media
+  Nivel: Integración
+  Casos clave: Solo salen las propias. Orden de la fecha más reciente a la más
+    antigua. Las rechazadas traen motivo_rechazo. Las de un recurso inactivo
+    siguen apareciendo. se_puede_cancelar es false en las ya empezadas
+  ────────────────────────────────────────
+  #: 12
+  Funcionalidad: Sesión y permisos
+  RF relacionados: RF-01, RF-02
+  Prioridad: Alta
+  Nivel: Unitario (token), integración e interfaz
+  Casos clave: Login correcto. Usuario inexistente y contraseña mala dan el
+    mismo mensaje. /usuarios/yo. Sin token, token caducado, firma falsa, sub
+    no numérico o usuario que ya no existe: 401, cada uno con su código. Un
+    trabajador en endpoints de responsable recibe 403. En el frontend: guards,
+    e interceptor (un 401 con token cierra la sesión). En interfaz: entrar,
+    cerrar sesión, y un trabajador no ve "Pendientes" y /pendientes le
+    devuelve al inicio
+  ────────────────────────────────────────
+  #: 13
+  Funcionalidad: Catálogo y filtro
+  RF relacionados: RF-03, RF-04
+  Prioridad: Media
+  Nivel: Integración, más 1 de interfaz
+  Casos clave: 27 recursos activos, ninguno inactivo. ?tipo=SALA da 9 salas
+    con su capacidad. Tipo inválido da 422. Cada tipo trae su dato propio. En
+    interfaz: las pestañas filtran. En unitario: el pipe datoPropio
+  ────────────────────────────────────────
+  #: 14
+  Funcionalidad: Errores uniformes
+  RF relacionados: RF-18
+  Prioridad: Media
+  Nivel: Integración, unitario de frontend y 1 de interfaz
+  Casos clave: Todos los errores llegan como {codigo, mensaje} en español:
+    401, 403, 404 (también una ruta inexistente), 405, 409 y 422, tanto los de
+    dominio como los de validación (JSON inválido, campo que falta, tipo
+    incorrecto). mensajeDeError devuelve el mensaje de la API tal cual, o el
+    genérico si no llega ErrorDTO. En interfaz: con el backend caído sale el
+    mensaje genérico
+  ────────────────────────────────────────
+  #: 15
+  Funcionalidad: Flujos completos
+  RF relacionados: Todos
+  Prioridad: Alta, pero pocos
+  Nivel: Interfaz
+  Casos clave: (a) Un trabajador reserva una sala, el tramo sale ocupado, un
+    responsable la aprueba y el trabajador la ve aprobada. (b) Un rechazo, con
+    su motivo visible para el trabajador. (c) Cancelar deja libre el tramo.
+    (d) Intentar un solape muestra el mensaje del backend
+  ────────────────────────────────────────
+  #: 16
+  Funcionalidad: (nueva) Lógica de presentación del frontend
+  RF relacionados: RF-05, RF-06, RF-07
+  Prioridad: Baja
+  Nivel: Unitario de frontend
+  Casos clave: sumarMeses pasa de diciembre a enero. El calendario empieza la
+    semana en lunes y solo deja elegir días en plazo. El formulario no envía
+    horas para un vehículo o un equipo
+
+  Por qué cada nivel
+
+  - Unitario (backend). Todas las reglas están en los services, y el reloj se
+    consulta en un solo sitio: common_service.ahora(). Basta con sustituir el
+    reloj y el repository para probar los límites de horas, plazo y "ya
+    empezada" al minuto, sin base de datos.
+  - Integración (API con base de datos). Sirve para lo que depende de datos
+    guardados y de HTTP: solapes, estados, quién puede qué (401/403), forma de
+    los errores y orden de las listas. Se usa el TestClient de FastAPI contra un
+    SQLite temporal (con RESERVAS_DB_PATH). Como va en el mismo proceso, el
+    reloj también se puede fijar aquí.
+  - Interfaz (navegador). Solo para lo que únicamente se ve de punta a punta:
+    guards, mensajes mostrados y los flujos. Son lentas y no controlan el reloj
+    (el backend va en otro proceso), así que conviene que sean pocas y con
+    fechas de mañana en adelante.
+
+  Qué dejaría fuera
+
+  - La 3 tal como está. Por lo explicado al principio. Si quieres que conste,
+    puede ser una sola prueba marcada como fallo esperado (xfail), que deje
+    documentada la limitación.
+  - /api/salud y seed.py. No salen de ningún RF. El seed, como mucho, se puede
+    reutilizar para preparar datos.
+  - La duración exacta de 8 horas del token, rendimiento y lo que está fuera de 
+    alcance (editar reservas, notificaciones, administración).
+
+  Hallazgos que afectan a cómo probar
+
+  1. RESERVA_PROPIA no se puede alcanzar por la API. Las reservas de un
+     responsable nacen aprobadas, así que _comprobar_resoluble responde antes
+     RESERVA_NO_PENDIENTE. Esa regla solo se puede probar en unitario, con un
+     repository falso.
+  2. El orden de las comprobaciones cambia qué error sale. Al crear: motivo,
+     recurso, plazo, horas, "ya empezada" y solape. Por ejemplo, un motivo vacío
+     sobre un recurso inexistente da MOTIVO_OBLIGATORIO. En la ocupación se
+     comprueba el plazo antes que el recurso, así que un id inexistente con una
+     fecha fuera de plazo da 422 y no 404. Cada prueba debe romper una sola
+     regla.
+  3. El token no usa el reloj común. Se crea con datetime.now() directamente. La
+     caducidad se prueba fabricando un token con exp pasado.
+  4. RESERVAS_DB_PATH se lee al importar. Hay que fijarlo antes de importar app.
+  5. Dos relojes distintos. El frontend calcula "hoy" con la hora del navegador
+     y el backend con la de Madrid. En interfaz hay que evitar los extremos:
+     hoy, el día 30 y cerca de medianoche.
+  6. No hay herramientas de pruebas instaladas. Al backend le faltan pytest y
+     httpx (el TestClient lo necesita), y el frontend no tiene ejecutor de
+     pruebas unitarias ni de interfaz. Habrá que decidir qué dependencias añadir
+     antes de escribir la primera prueba.
+
+✻ Churned for 1m 58s · done 9:56 AM
+
+※ recap: Estamos preparando las pruebas unitarias, de integración y de interfaz en la rama GCA-A2, y ya te he entregado el análisis de funcionalidades. Siguiente paso: que decidas si quitamos la 3 y qué herramientas de pruebas instalar. (turn off recaps in /config)
+
+❯ Me encaja, actualiza pruebas.md con esta información.                         
+
+⏺ Write(docs/pruebas.md)
+  ⎿  Added 45 lines, removed 15 lines
+       1 -Validar los datos de una reserva                               
+       2 -Impedir solapes                                                
+       3 -Solapes con peticiones simultáneas                             
+       4 -Ventana para reservar                                          
+       5 -Recurso inactivo o inexistente                                 
+       6 -Estado inicial según el rol                                    
+       7 -Aprobar y rechazar                                             
+       8 -Cancelar                                                       
+       9 -Ocupación de un día y de un mes                                
+      10 -Lista de pendientes                                            
+      11 -Mis reservas                                                   
+      12 -Sesión y permisos                                              
+      13 -Catálogo y filtro                                              
+      14 -Errores uniformes                                              
+      15 -Flujos completos                                               
+       1 +# Pruebas                                                      
+       2 +                                                               
+       3 +Funcionalidades que validar, con los requisitos de [requisitos.
+         +md](requisitos.md) de los que salen, su prioridad y el nivel en
+         + el que se prueban.                                            
+       4 +                                                               
+       5 +## Funcionalidades                                             
+       6 +                                                               
+       7 +| # | Funcionalidad | RF relacionados | Prioridad | Nivel | Cas
+         +os clave |                                                     
+       8 +|---|---|---|---|---|---|                                      
+       9 +| 1 | Validar los datos de una reserva | RF-06, RF-07 | Alta | 
+         +Unitario (service), más 2 o 3 de integración | Motivo vacío o s
+         +olo con espacios. Motivo de 200 caracteres vale y de 201 no (cu
+         +enta tras quitar espacios a los lados). Sala sin horas. Vehícul
+         +o o equipo con horas. Hora 10:30. Horas fuera de 08–20: 07–09 y
+         + 19–21. 08:00–20:00 vale. Fin igual o anterior al inicio. En in
+         +tegración: cuerpo sin motivo, u hora "25:00", da 422 `VALIDACIO
+         +N` |                                                           
+      10 +| 2 | Impedir solapes | RF-08 | Alta | Unitario e integración |
+         + Coincidencia total. Solape parcial por delante y por detrás. U
+         +na reserva dentro de otra y al revés. Contiguas (10–12 y 12–13)
+         + no se solapan. Una de día completo choca con cualquiera del mi
+         +smo día. En integración: pendiente y aprobada bloquean; rechaza
+         +da y cancelada no; otro recurso u otro día no |                
+      11 +| 3 | Operaciones que coinciden sobre la misma reserva | Aclara
+         +ciones, RF-14, RF-15, RF-17 | Media | Integración | Aprobar o r
+         +echazar una reserva ya resuelta o cancelada da 409 `RESERVA_NO_
+         +PENDIENTE`. Cancelar una rechazada da 409 `RESERVA_NO_CANCELABL
+         +E`. Dos `cambiar_estado` seguidos sobre la misma reserva, con l
+         +a BD real: solo el primero devuelve `True` |                   
+      12 +| 4 | Ventana para reservar | RF-09 | Alta | Unitario con reloj
+         + fijo | Ayer no. Hoy+30 sí, hoy+31 no. Sala de hoy a las 10:00:
+         + a las 09:59 sí, a las 10:00 no. Día completo de hoy: a las 07:
+         +59 sí, a las 08:00 no. Distinguir `FECHA_FUERA_DE_PLAZO` de `RE
+         +SERVA_YA_EMPEZADA`. Cambio de día en Madrid frente a UTC (23:30
+         + UTC ya es el día siguiente en Madrid) |                       
+      13 +| 5 | Recurso inactivo o inexistente | RF-10, RF-03 | Media | I
+         +ntegración | Reservar, ver el detalle o la ocupación de un recu
+         +rso inactivo o de un id inexistente da 404 `RECURSO_NO_ENCONTRA
+         +DO`. Las reservas que ya tenía un recurso inactivo siguen en "M
+         +is reservas" |                                                 
+      14 +| 6 | Estado inicial según el rol | RF-11, RF-12 | Alta | Integ
+         +ración | La de un trabajador queda `PENDIENTE`, sin `resuelta_p
+         +or`. La de un responsable queda `APROBADA`, con `resuelta_por` 
+         += él y `resuelta_en` = `creada_en`. Las dos ocupan el recurso |
+      15 +| 7 | Aprobar y rechazar | RF-14, RF-15 | Alta | Reglas en unit
+         +ario; permisos y cambio de estado en integración | Aprobar guar
+         +da `resuelta_por` y `resuelta_en`. El motivo del rechazo lo ve 
+         +el solicitante. Motivo de rechazo vacío o de 201 caracteres da 
+         +422. Reserva inexistente da 404. No pendiente da 409. Ya empeza
+         +da da 409 `RESERVA_EMPEZADA`. Un trabajador recibe 403. La rese
+         +rva propia solo se puede probar en unitario (ver hallazgos) |  
+      16 +| 8 | Cancelar | RF-17 | Alta | Unitario e integración | Pendie
+         +nte y aprobada se cancelan. Rechazada o cancelada da 409. Ajena
+         + da 403 `RESERVA_AJENA`, también para un responsable. Ya empeza
+         +da da 409. Después de cancelar, el tramo vuelve a estar libre y
+         + se puede reservar otra vez. `se_puede_cancelar` coincide con t
+         +odo esto |                                                     
+      17 +| 9 | Ocupación de un día y de un mes | RF-05 | Día: alta. Mes:
+         + media | Tramos en unitario con reloj; endpoints en integración
+         + | Una sala tiene 12 tramos (08–20); un vehículo o un equipo, 1
+         +. Pendiente y aprobada ocupan; rechazada y cancelada no. Una re
+         +serva de 10 a 12 ocupa 2 tramos. Hoy, lo ya empezado sale ocupa
+         +do aunque no haya reserva. Fecha pasada o a +31 días da 422. En
+         + el mes: solo vienen los días en plazo, y un día sale ocupado s
+         +olo con los 12 tramos ocupados. Mes entero fuera de plazo da 42
+         +2 `FECHA_FUERA_DE_PLAZO`. `mes=2026-13` da 422 `VALIDACION` |  
+      18 +| 10 | Lista de pendientes | RF-13 | Media | Integración con re
+         +loj fijo | Salen las de todos los usuarios. Ordenadas por fecha
+         + y hora de inicio. No salen aprobadas, rechazadas ni canceladas
+         +. Una pendiente que ya ha empezado deja de salir, y en "Mis res
+         +ervas" sigue pendiente y sin poder cancelarse. Un trabajador re
+         +cibe 403. Trae `solicitante_nombre` |                          
+      19 +| 11 | Mis reservas | RF-16 | Media | Integración | Solo salen 
+         +las propias. Orden de la fecha más reciente a la más antigua. L
+         +as rechazadas traen `motivo_rechazo`. Las de un recurso inactiv
+         +o siguen apareciendo. `se_puede_cancelar` es false en las ya em
+         +pezadas |                                                      
+      20 +| 12 | Sesión y permisos | RF-01, RF-02 | Alta | Unitario (toke
+         +n), integración e interfaz | Login correcto. Usuario inexistent
+         +e y contraseña mala dan el mismo mensaje. `/usuarios/yo`. Sin t
+         +oken, token caducado, firma falsa, `sub` no numérico o usuario 
+         +que ya no existe: 401, cada uno con su código. Un trabajador en
+         + endpoints de responsable recibe 403. En el frontend: guards, e
+         + interceptor (un 401 con token cierra la sesión). En interfaz: 
+         +entrar, cerrar sesión, y un trabajador no ve "Pendientes" y `/p
+         +endientes` le devuelve al inicio |                             
+      21 +| 13 | Catálogo y filtro | RF-03, RF-04 | Media | Integración, 
+         +más 1 de interfaz | 27 recursos activos, ninguno inactivo. `?ti
+         +po=SALA` da 9 salas con su capacidad. Tipo inválido da 422. Cad
+         +a tipo trae su dato propio. En interfaz: las pestañas filtran. 
+         +En unitario: el pipe `datoPropio` |                            
+      22 +| 14 | Errores uniformes | RF-18 | Media | Integración, unitari
+         +o de frontend y 1 de interfaz | Todos los errores llegan como `
+         +{codigo, mensaje}` en español: 401, 403, 404 (también una ruta 
+         +inexistente), 405, 409 y 422, tanto los de dominio como los de 
+         +validación (JSON inválido, campo que falta, tipo incorrecto). `
+         +mensajeDeError` devuelve el mensaje de la API tal cual, o el ge
+         +nérico si no llega `ErrorDTO`. En interfaz: con el backend caíd
+         +o sale el mensaje genérico |                                   
+      23 +| 15 | Flujos completos | Todos | Alta, pero pocos | Interfaz |
+         + (a) Un trabajador reserva una sala, el tramo sale ocupado, un 
+         +responsable la aprueba y el trabajador la ve aprobada. (b) Un r
+         +echazo, con su motivo visible para el trabajador. (c) Cancelar 
+         +deja libre el tramo. (d) Intentar un solape muestra el mensaje 
+         +del backend |                                                  
+      24 +| 16 | Lógica de presentación del frontend | RF-05, RF-06, RF-0
+         +7 | Baja | Unitario de frontend | `sumarMeses` pasa de diciembr
+         +e a enero. El calendario empieza la semana en lunes y solo deja
+         + elegir días en plazo. El formulario no envía horas para un veh
+         +ículo o un equipo |                                            
+      25 +                                                               
+      26 +## Niveles                                                     
+      27 +                                                               
+      28 +- **Unitario (backend).** Todas las reglas están en los service
+         +s, y el reloj se consulta en un solo sitio: `common_service.aho
+         +ra()`. Basta con sustituir el reloj y el repository para probar
+         + los límites de horas, plazo y "ya empezada" al minuto, sin bas
+         +e de datos.                                                    
+      29 +- **Integración (API con base de datos).** Sirve para lo que de
+         +pende de datos guardados y de HTTP: solapes, estados, quién pue
+         +de qué (401/403), forma de los errores y orden de las listas. S
+         +e usa el `TestClient` de FastAPI contra un SQLite temporal (con
+         + `RESERVAS_DB_PATH`). Como va en el mismo proceso, el reloj tam
+         +bién se puede fijar aquí.                                      
+      30 +- **Interfaz (navegador).** Solo para lo que únicamente se ve d
+         +e punta a punta: guards, mensajes mostrados y los flujos. Son l
+         +entas y no controlan el reloj (el backend va en otro proceso), 
+         +así que son pocas y usan fechas de mañana en adelante.         
+      31 +                                                               
+      32 +## Fuera de las pruebas                                        
+      33 +                                                               
+      34 +- **Solapes con peticiones simultáneas.** El enunciado dice que
+         + el solape no está garantizado ante peticiones simultáneas y qu
+         +e es una limitación asumida. Una prueba de eso fallaría o saldr
+         +ía unas veces sí y otras no, y no se cambia `src/` para arregla
+         +rlo. Si se quiere dejar constancia, puede ser una sola prueba m
+         +arcada como fallo esperado (`xfail`). La concurrencia que sí se
+         + promete es la de la funcionalidad 3.                          
+      35 +- **`/api/salud` y `seed.py`.** No salen de ningún RF. El seed,
+         + como mucho, se puede reutilizar para preparar datos.          
+      36 +- **La duración exacta de 8 horas del token, el rendimiento y l
+         +o que está fuera del alcance de la aplicación** (editar reserva
+         +s, notificaciones, administración).                            
+      37 +                                                               
+      38 +## Hallazgos que afectan a cómo probar                         
+      39 +                                                               
+      40 +1. **`RESERVA_PROPIA` no se puede alcanzar por la API.** Las re
+         +servas de un responsable nacen aprobadas, así que `_comprobar_r
+         +esoluble` responde antes `RESERVA_NO_PENDIENTE`. Esa regla solo
+         + se puede probar en unitario, con un repository falso.         
+      41 +2. **El orden de las comprobaciones cambia qué error sale.** Al
+         + crear: motivo, recurso, plazo, horas, "ya empezada" y solape. 
+         +Por ejemplo, un motivo vacío sobre un recurso inexistente da `M
+         +OTIVO_OBLIGATORIO`. En la ocupación se comprueba el plazo antes
+         + que el recurso, así que un id inexistente con una fecha fuera 
+         +de plazo da 422 y no 404. Cada prueba rompe una sola regla.    
+      42 +3. **El token no usa el reloj común.** Se crea con `datetime.no
+         +w()` directamente. La caducidad se prueba fabricando un token c
+         +on `exp` pasado.                                               
+      43 +4. **`RESERVAS_DB_PATH` se lee al importar.** Hay que fijarlo a
+         +ntes de importar `app`.                                        
+      44 +5. **Dos relojes distintos.** El frontend calcula "hoy" con la 
+         +hora del navegador y el backend con la de Madrid. En interfaz s
+         +e evitan los extremos: hoy, el día 30 y cerca de medianoche.   
+      45 +6. **No hay herramientas de pruebas instaladas.** Al backend le
+         + faltan `pytest` y `httpx` (el `TestClient` lo necesita), y el 
+         +frontend no tiene ejecutor de pruebas unitarias ni de interfaz.
+         + Hay que decidir qué dependencias añadir antes de escribir la p
+         +rimera prueba.                                                 
+
+⏺ He reescrito docs/pruebas.md con el análisis. Tiene cuatro apartados: la tabla
+  de 16 funcionalidades, por qué cada nivel, qué queda fuera de las pruebas y
+  los hallazgos que afectan a cómo probar.
+
+  Dos cambios respecto a lo que te mostré:
+  - En la tabla, la fila 3 lleva directamente "Operaciones que coinciden sobre
+    la misma reserva", sin el título tachado. La explicación de por qué sale
+    "Solapes con peticiones simultáneas" está en "Fuera de las pruebas".
+  - La 16 ya no lleva la marca "(nueva)".
+
+  No he hecho commit.
+
+✻ Cooked for 31s · done 2:20 PM
+
+❯ haz commit                                                                    
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He hecho el commit 0f2e8d8 en GCA-A2. No queda nada sin guardar y no he hecho
+  push.
+
+  docs/pruebas.md no estaba en git hasta ahora: entra como fichero nuevo, aunque
+  el mensaje dice "Detalla en pruebas.md…" como si ya existiera. Si prefieres
+  "Añade pruebas.md…", lo cambio con git commit --amend.
+✻ Cooked for 5s · done 2:26 PM
+
+※ recap: Estamos preparando las pruebas de la aplicación de reservas en la rama GCA-A2, y el análisis ya está guardado en docs/pruebas.md con su commit. Lo siguiente es que decidas qué herramientas de pruebas instalar en el backend y el frontend. (turn off recaps in /config)
+
+❯ Perfecto. Quiero algunos cambios:                                             
+  - Concurrencia: entra. Quiero un test de integración que lance varias         
+  reservas a la vez sobre el mismo hueco                                        
+  - Unitarias de Angular: fuera. Todo el entorno de pruebas en Python (pytest y 
+  Playwright)                                                                   
+  - RESERVA_PROPIA se prueba en unitario. Por la API, la prueba espera          
+  RESERVA_NO_PENDIENTE.                                                         
+  - Reloj del navegador: fuera, lo anoto como limitación                        
+                                                                                
+  actualiza pruebas.md con esto                                                 
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 1 line, removed 1 line
+       8  |---|---|---|---|---|---|
+       9  | 1 | Validar los datos de una reserva | RF-06, RF-07 | Alta |
+          Unitario (service), más 2 o 3 de integración | Motivo vacío o s
+          olo con espacios. Motivo de 200 caracteres vale y de 201 no (cu
+          enta tras quitar espacios a los lados). Sala sin horas. Vehícul
+          o o equipo con horas. Hora 10:30. Horas fuera de 08–20: 07–09 y
+           19–21. 08:00–20:00 vale. Fin igual o anterior al inicio. En in
+          tegración: cuerpo sin motivo, u hora "25:00", da 422 `VALIDACIO
+          N` |
+      10  | 2 | Impedir solapes | RF-08 | Alta | Unitario e integración |
+           Coincidencia total. Solape parcial por delante y por detrás. U
+          na reserva dentro de otra y al revés. Contiguas (10–12 y 12–13)
+           no se solapan. Una de día completo choca con cualquiera del mi
+          smo día. En integración: pendiente y aprobada bloquean; rechaza
+          da y cancelada no; otro recurso u otro día no |
+      11 -| 3 | Operaciones que coinciden sobre la misma reserva | Aclara
+         -ciones, RF-14, RF-15, RF-17 | Media | Integración | Aprobar o r
+         -echazar una reserva ya resuelta o cancelada da 409 `RESERVA_NO_
+         -PENDIENTE`. Cancelar una rechazada da 409 `RESERVA_NO_CANCELABL
+         -E`. Dos `cambiar_estado` seguidos sobre la misma reserva, con l
+         -a BD real: solo el primero devuelve `True` |                   
+      11 +| 3 | Solapes con peticiones simultáneas | RF-08, Aclaraciones 
+         +| Media | Integración | Varias peticiones de reserva lanzadas a
+         + la vez sobre el mismo recurso, fecha y hueco. Según RF-08 solo
+         + una debería crearse y las demás recibir 409 `RECURSO_OCUPADO`;
+         + el enunciado lo asume como limitación (ver "Limitaciones") |  
+      12  | 4 | Ventana para reservar | RF-09 | Alta | Unitario con reloj
+           fijo | Ayer no. Hoy+30 sí, hoy+31 no. Sala de hoy a las 10:00:
+           a las 09:59 sí, a las 10:00 no. Día completo de hoy: a las 07:
+          59 sí, a las 08:00 no. Distinguir `FECHA_FUERA_DE_PLAZO` de `RE
+          SERVA_YA_EMPEZADA`. Cambio de día en Madrid frente a UTC (23:30
+           UTC ya es el día siguiente en Madrid) |
+      13  | 5 | Recurso inactivo o inexistente | RF-10, RF-03 | Media | I
+          ntegración | Reservar, ver el detalle o la ocupación de un recu
+          rso inactivo o de un id inexistente da 404 `RECURSO_NO_ENCONTRA
+          DO`. Las reservas que ya tenía un recurso inactivo siguen en "M
+          is reservas" |
+      14  | 6 | Estado inicial según el rol | RF-11, RF-12 | Alta | Integ
+          ración | La de un trabajador queda `PENDIENTE`, sin `resuelta_p
+          or`. La de un responsable queda `APROBADA`, con `resuelta_por`
+          = él y `resuelta_en` = `creada_en`. Las dos ocupan el recurso |
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 1 line, removed 1 line
+      12  | 4 | Ventana para reservar | RF-09 | Alta | Unitario con reloj
+           fijo | Ayer no. Hoy+30 sí, hoy+31 no. Sala de hoy a las 10:00:
+           a las 09:59 sí, a las 10:00 no. Día completo de hoy: a las 07:
+          59 sí, a las 08:00 no. Distinguir `FECHA_FUERA_DE_PLAZO` de `RE
+          SERVA_YA_EMPEZADA`. Cambio de día en Madrid frente a UTC (23:30
+           UTC ya es el día siguiente en Madrid) |
+      13  | 5 | Recurso inactivo o inexistente | RF-10, RF-03 | Media | I
+          ntegración | Reservar, ver el detalle o la ocupación de un recu
+          rso inactivo o de un id inexistente da 404 `RECURSO_NO_ENCONTRA
+          DO`. Las reservas que ya tenía un recurso inactivo siguen en "M
+          is reservas" |
+      14  | 6 | Estado inicial según el rol | RF-11, RF-12 | Alta | Integ
+          ración | La de un trabajador queda `PENDIENTE`, sin `resuelta_p
+          or`. La de un responsable queda `APROBADA`, con `resuelta_por`
+          = él y `resuelta_en` = `creada_en`. Las dos ocupan el recurso |
+      15 -| 7 | Aprobar y rechazar | RF-14, RF-15 | Alta | Reglas en unit
+         -ario; permisos y cambio de estado en integración | Aprobar guar
+         -da `resuelta_por` y `resuelta_en`. El motivo del rechazo lo ve 
+         -el solicitante. Motivo de rechazo vacío o de 201 caracteres da 
+         -422. Reserva inexistente da 404. No pendiente da 409. Ya empeza
+         -da da 409 `RESERVA_EMPEZADA`. Un trabajador recibe 403. La rese
+         -rva propia solo se puede probar en unitario (ver hallazgos) |  
+      15 +| 7 | Aprobar y rechazar | RF-14, RF-15 | Alta | Reglas en unit
+         +ario; permisos y cambio de estado en integración | Aprobar guar
+         +da `resuelta_por` y `resuelta_en`. El motivo del rechazo lo ve 
+         +el solicitante. Motivo de rechazo vacío o de 201 caracteres da 
+         +422. Reserva inexistente da 404. No pendiente da 409. Ya empeza
+         +da da 409 `RESERVA_EMPEZADA`. Un trabajador recibe 403. `RESERV
+         +A_PROPIA` en unitario; por la API, un responsable que intenta a
+         +probar o rechazar la suya recibe 409 `RESERVA_NO_PENDIENTE` (ve
+         +r hallazgos) |                                                 
+      16  | 8 | Cancelar | RF-17 | Alta | Unitario e integración | Pendie
+          nte y aprobada se cancelan. Rechazada o cancelada da 409. Ajena
+           da 403 `RESERVA_AJENA`, también para un responsable. Ya empeza
+          da da 409. Después de cancelar, el tramo vuelve a estar libre y
+           se puede reservar otra vez. `se_puede_cancelar` coincide con t
+          odo esto |
+      17  | 9 | Ocupación de un día y de un mes | RF-05 | Día: alta. Mes:
+           media | Tramos en unitario con reloj; endpoints en integración
+           | Una sala tiene 12 tramos (08–20); un vehículo o un equipo, 1
+          . Pendiente y aprobada ocupan; rechazada y cancelada no. Una re
+          serva de 10 a 12 ocupa 2 tramos. Hoy, lo ya empezado sale ocupa
+          do aunque no haya reserva. Fecha pasada o a +31 días da 422. En
+           el mes: solo vienen los días en plazo, y un día sale ocupado s
+          olo con los 12 tramos ocupados. Mes entero fuera de plazo da 42
+          2 `FECHA_FUERA_DE_PLAZO`. `mes=2026-13` da 422 `VALIDACION` |
+      18  | 10 | Lista de pendientes | RF-13 | Media | Integración con re
+          loj fijo | Salen las de todos los usuarios. Ordenadas por fecha
+           y hora de inicio. No salen aprobadas, rechazadas ni canceladas
+          . Una pendiente que ya ha empezado deja de salir, y en "Mis res
+          ervas" sigue pendiente y sin poder cancelarse. Un trabajador re
+          cibe 403. Trae `solicitante_nombre` |
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 4 lines, removed 4 lines
+      17  | 9 | Ocupación de un día y de un mes | RF-05 | Día: alta. Mes:
+           media | Tramos en unitario con reloj; endpoints en integración
+           | Una sala tiene 12 tramos (08–20); un vehículo o un equipo, 1
+          . Pendiente y aprobada ocupan; rechazada y cancelada no. Una re
+          serva de 10 a 12 ocupa 2 tramos. Hoy, lo ya empezado sale ocupa
+          do aunque no haya reserva. Fecha pasada o a +31 días da 422. En
+           el mes: solo vienen los días en plazo, y un día sale ocupado s
+          olo con los 12 tramos ocupados. Mes entero fuera de plazo da 42
+          2 `FECHA_FUERA_DE_PLAZO`. `mes=2026-13` da 422 `VALIDACION` |
+      18  | 10 | Lista de pendientes | RF-13 | Media | Integración con re
+          loj fijo | Salen las de todos los usuarios. Ordenadas por fecha
+           y hora de inicio. No salen aprobadas, rechazadas ni canceladas
+          . Una pendiente que ya ha empezado deja de salir, y en "Mis res
+          ervas" sigue pendiente y sin poder cancelarse. Un trabajador re
+          cibe 403. Trae `solicitante_nombre` |
+      19  | 11 | Mis reservas | RF-16 | Media | Integración | Solo salen
+          las propias. Orden de la fecha más reciente a la más antigua. L
+          as rechazadas traen `motivo_rechazo`. Las de un recurso inactiv
+          o siguen apareciendo. `se_puede_cancelar` es false en las ya em
+          pezadas |
+      20 -| 12 | Sesión y permisos | RF-01, RF-02 | Alta | Unitario (toke
+         -n), integración e interfaz | Login correcto. Usuario inexistent
+         -e y contraseña mala dan el mismo mensaje. `/usuarios/yo`. Sin t
+         -oken, token caducado, firma falsa, `sub` no numérico o usuario 
+         -que ya no existe: 401, cada uno con su código. Un trabajador en
+         - endpoints de responsable recibe 403. En el frontend: guards, e
+         - interceptor (un 401 con token cierra la sesión). En interfaz: 
+         -entrar, cerrar sesión, y un trabajador no ve "Pendientes" y `/p
+         -endientes` le devuelve al inicio |                             
+      21 -| 13 | Catálogo y filtro | RF-03, RF-04 | Media | Integración, 
+         -más 1 de interfaz | 27 recursos activos, ninguno inactivo. `?ti
+         -po=SALA` da 9 salas con su capacidad. Tipo inválido da 422. Cad
+         -a tipo trae su dato propio. En interfaz: las pestañas filtran. 
+         -En unitario: el pipe `datoPropio` |                            
+      22 -| 14 | Errores uniformes | RF-18 | Media | Integración, unitari
+         -o de frontend y 1 de interfaz | Todos los errores llegan como `
+         -{codigo, mensaje}` en español: 401, 403, 404 (también una ruta 
+         -inexistente), 405, 409 y 422, tanto los de dominio como los de 
+         -validación (JSON inválido, campo que falta, tipo incorrecto). `
+         -mensajeDeError` devuelve el mensaje de la API tal cual, o el ge
+         -nérico si no llega `ErrorDTO`. En interfaz: con el backend caíd
+         -o sale el mensaje genérico |                                   
+      20 +| 12 | Sesión y permisos | RF-01, RF-02 | Alta | Unitario (toke
+         +n), integración e interfaz | Login correcto. Usuario inexistent
+         +e y contraseña mala dan el mismo mensaje. `/usuarios/yo`. Sin t
+         +oken, token caducado, firma falsa, `sub` no numérico o usuario 
+         +que ya no existe: 401, cada uno con su código. Un trabajador en
+         + endpoints de responsable recibe 403. En interfaz: entrar y cer
+         +rar sesión; sin sesión, cualquier página lleva al login; un tra
+         +bajador no ve "Pendientes" y `/pendientes` le devuelve al inici
+         +o; con un token no válido en `localStorage`, la primera llamada
+         + a la API cierra la sesión y lleva al login |                  
+      21 +| 13 | Catálogo y filtro | RF-03, RF-04 | Media | Integración, 
+         +más 1 de interfaz | 27 recursos activos, ninguno inactivo. `?ti
+         +po=SALA` da 9 salas con su capacidad. Tipo inválido da 422. Cad
+         +a tipo trae su dato propio. En interfaz: las pestañas filtran y
+         + cada recurso muestra su dato propio |                         
+      22 +| 14 | Errores uniformes | RF-18 | Media | Integración, más 1 o
+         + 2 de interfaz | Todos los errores llegan como `{codigo, mensaj
+         +e}` en español: 401, 403, 404 (también una ruta inexistente), 4
+         +05, 409 y 422, tanto los de dominio como los de validación (JSO
+         +N inválido, campo que falta, tipo incorrecto). En interfaz: el 
+         +mensaje del backend se muestra tal cual, y con el backend caído
+         + sale el mensaje genérico |                                    
+      23  | 15 | Flujos completos | Todos | Alta, pero pocos | Interfaz |
+           (a) Un trabajador reserva una sala, el tramo sale ocupado, un
+          responsable la aprueba y el trabajador la ve aprobada. (b) Un r
+          echazo, con su motivo visible para el trabajador. (c) Cancelar
+          deja libre el tramo. (d) Intentar un solape muestra el mensaje
+          del backend |
+      24 -| 16 | Lógica de presentación del frontend | RF-05, RF-06, RF-0
+         -7 | Baja | Unitario de frontend | `sumarMeses` pasa de diciembr
+         -e a enero. El calendario empieza la semana en lunes y solo deja
+         - elegir días en plazo. El formulario no envía horas para un veh
+         -ículo o un equipo |                                            
+      24 +| 16 | Operaciones que coinciden sobre la misma reserva | Aclar
+         +aciones, RF-14, RF-15, RF-17 | Media | Integración | Aprobar o 
+         +rechazar una reserva ya resuelta o cancelada da 409 `RESERVA_NO
+         +_PENDIENTE`. Cancelar una rechazada da 409 `RESERVA_NO_CANCELAB
+         +LE`. Dos `cambiar_estado` seguidos sobre la misma reserva, con 
+         +la BD real: solo el primero devuelve `True` |                  
+      25 
+      26  ## Niveles
+      27 
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 2 lines
+      25 
+      26  ## Niveles
+      27 
+      28 +Todo el entorno de pruebas está en Python: pytest para las unit
+         +arias y las de integración, y Playwright para las de interfaz. 
+      29 +                                                               
+      30  - **Unitario (backend).** Todas las reglas están en los service
+          s, y el reloj se consulta en un solo sitio: `common_service.aho
+          ra()`. Basta con sustituir el reloj y el repository para probar
+           los límites de horas, plazo y "ya empezada" al minuto, sin bas
+          e de datos.
+      31  - **Integración (API con base de datos).** Sirve para lo que de
+          pende de datos guardados y de HTTP: solapes, estados, quién pue
+          de qué (401/403), forma de los errores y orden de las listas. S
+          e usa el `TestClient` de FastAPI contra un SQLite temporal (con
+           `RESERVAS_DB_PATH`). Como va en el mismo proceso, el reloj tam
+          bién se puede fijar aquí.
+      32  - **Interfaz (navegador).** Solo para lo que únicamente se ve d
+          e punta a punta: guards, mensajes mostrados y los flujos. Son l
+          entas y no controlan el reloj (el backend va en otro proceso),
+          así que son pocas y usan fechas de mañana en adelante.
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 1 line, removed 1 line
+      29 
+      30  - **Unitario (backend).** Todas las reglas están en los service
+          s, y el reloj se consulta en un solo sitio: `common_service.aho
+          ra()`. Basta con sustituir el reloj y el repository para probar
+           los límites de horas, plazo y "ya empezada" al minuto, sin bas
+          e de datos.
+      31  - **Integración (API con base de datos).** Sirve para lo que de
+          pende de datos guardados y de HTTP: solapes, estados, quién pue
+          de qué (401/403), forma de los errores y orden de las listas. S
+          e usa el `TestClient` de FastAPI contra un SQLite temporal (con
+           `RESERVAS_DB_PATH`). Como va en el mismo proceso, el reloj tam
+          bién se puede fijar aquí.
+      32 -- **Interfaz (navegador).** Solo para lo que únicamente se ve d
+         -e punta a punta: guards, mensajes mostrados y los flujos. Son l
+         -entas y no controlan el reloj (el backend va en otro proceso), 
+         -así que son pocas y usan fechas de mañana en adelante.         
+      32 +- **Interfaz (navegador, Playwright).** Solo para lo que únicam
+         +ente se ve de punta a punta: guards e interceptor, mensajes mos
+         +trados y los flujos. Son lentas y no controlan el reloj (el bac
+         +kend va en otro proceso), así que son pocas y usan fechas de ma
+         +ñana en adelante.                                              
+      33 
+      34  ## Fuera de las pruebas
+      35 
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 1 line, removed 1 line
+      33 
+      34  ## Fuera de las pruebas
+      35 
+      36 -- **Solapes con peticiones simultáneas.** El enunciado dice que
+         - el solape no está garantizado ante peticiones simultáneas y qu
+         -e es una limitación asumida. Una prueba de eso fallaría o saldr
+         -ía unas veces sí y otras no, y no se cambia `src/` para arregla
+         -rlo. Si se quiere dejar constancia, puede ser una sola prueba m
+         -arcada como fallo esperado (`xfail`). La concurrencia que sí se
+         - promete es la de la funcionalidad 3.                          
+      36 +- **Unitarias de Angular.** La lógica propia del frontend (guar
+         +ds, interceptor, `mensajeDeError`, el pipe `datoPropio`, las fu
+         +nciones de fechas y el calendario) se cubre desde las pruebas d
+         +e interfaz.                                                    
+      37  - **`/api/salud` y `seed.py`.** No salen de ningún RF. El seed,
+           como mucho, se puede reutilizar para preparar datos.
+      38  - **La duración exacta de 8 horas del token, el rendimiento y l
+          o que está fuera del alcance de la aplicación** (editar reserva
+          s, notificaciones, administración).
+      39 
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 1 line, removed 1 line
+      39 
+      40  ## Hallazgos que afectan a cómo probar
+      41 
+      42 -1. **`RESERVA_PROPIA` no se puede alcanzar por la API.** Las re
+         -servas de un responsable nacen aprobadas, así que `_comprobar_r
+         -esoluble` responde antes `RESERVA_NO_PENDIENTE`. Esa regla solo
+         - se puede probar en unitario, con un repository falso.         
+      42 +1. **`RESERVA_PROPIA` no se puede alcanzar por la API.** Las re
+         +servas de un responsable nacen aprobadas, así que `_comprobar_r
+         +esoluble` responde antes `RESERVA_NO_PENDIENTE`. `RESERVA_PROPI
+         +A` se prueba en unitario, con un repository falso; por la API, 
+         +la prueba espera `RESERVA_NO_PENDIENTE`.                       
+      43  2. **El orden de las comprobaciones cambia qué error sale.** Al
+           crear: motivo, recurso, plazo, horas, "ya empezada" y solape.
+          Por ejemplo, un motivo vacío sobre un recurso inexistente da `M
+          OTIVO_OBLIGATORIO`. En la ocupación se comprueba el plazo antes
+           que el recurso, así que un id inexistente con una fecha fuera
+          de plazo da 422 y no 404. Cada prueba rompe una sola regla.
+      44  3. **El token no usa el reloj común.** Se crea con `datetime.no
+          w()` directamente. La caducidad se prueba fabricando un token c
+          on `exp` pasado.
+      45  4. **`RESERVAS_DB_PATH` se lee al importar.** Hay que fijarlo a
+          ntes de importar `app`.
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 6 lines, removed 2 lines
+      43  2. **El orden de las comprobaciones cambia qué error sale.** Al
+           crear: motivo, recurso, plazo, horas, "ya empezada" y solape.
+          Por ejemplo, un motivo vacío sobre un recurso inexistente da `M
+          OTIVO_OBLIGATORIO`. En la ocupación se comprueba el plazo antes
+           que el recurso, así que un id inexistente con una fecha fuera
+          de plazo da 422 y no 404. Cada prueba rompe una sola regla.
+      44  3. **El token no usa el reloj común.** Se crea con `datetime.no
+          w()` directamente. La caducidad se prueba fabricando un token c
+          on `exp` pasado.
+      45  4. **`RESERVAS_DB_PATH` se lee al importar.** Hay que fijarlo a
+          ntes de importar `app`.
+      46 -5. **Dos relojes distintos.** El frontend calcula "hoy" con la 
+         -hora del navegador y el backend con la de Madrid. En interfaz s
+         -e evitan los extremos: hoy, el día 30 y cerca de medianoche.   
+      47 -6. **No hay herramientas de pruebas instaladas.** Al backend le
+         - faltan `pytest` y `httpx` (el `TestClient` lo necesita), y el 
+         -frontend no tiene ejecutor de pruebas unitarias ni de interfaz.
+         - Hay que decidir qué dependencias añadir antes de escribir la p
+         -rimera prueba.                                                 
+      46 +5. **No hay herramientas de pruebas instaladas.** Faltan `pytes
+         +t`, `httpx` (el `TestClient` lo necesita) y Playwright. Hay que
+         + decidir qué dependencias añadir antes de escribir la primera p
+         +rueba.                                                         
+      47 +                                                               
+      48 +## Limitaciones                                                
+      49 +                                                               
+      50 +- **Solapes con peticiones simultáneas.** El enunciado asume qu
+         +e el solape no está garantizado ante peticiones simultáneas: el
+         + service comprueba el solape y guarda en pasos separados. La pr
+         +ueba de la funcionalidad 3 puede fallar, o fallar solo a veces,
+         + por esa limitación, y no se cambia `src/` para que pase.      
+      51 +- **Reloj del navegador.** El frontend calcula "hoy" y el plazo
+         + de 30 días con la hora del navegador, y el backend con la de M
+         +adrid. Si no coinciden (otra zona horaria, cerca de medianoche)
+         +, el calendario puede ofrecer días que la API rechaza o al revé
+         +s. No se prueba: las pruebas de interfaz evitan los extremos (h
+         +oy, el día 30 y cerca de medianoche).                          
+
+⏺ He actualizado docs/pruebas.md con los cuatro cambios:
+
+  - Concurrencia. La fila 3 vuelve a ser "Solapes con peticiones simultáneas":
+    un test de integración lanza varias reservas a la vez sobre el mismo hueco.
+    Según RF-08, solo una debería crearse y las demás recibir 409
+    RECURSO_OCUPADO. "Operaciones que coinciden sobre la misma reserva" sigue
+    dentro y pasa a ser la fila 16.
+  - Unitarias de Angular fuera. He quitado la antigua fila 16 (lógica del
+    frontend) y lo que se iba a probar en unitario de Angular se cubre ahora
+    desde la interfaz:
+    - guards e interceptor: un token no válido en localStorage debe cerrar la
+      sesión y llevar al login;
+    - mensajeDeError: el mensaje del backend se muestra tal cual, y el genérico
+      si el backend no contesta;
+    - el pipe datoPropio: cada recurso muestra su dato propio.
+
+    En "Niveles" pone que todo va en Python, con pytest y Playwright, y las
+    unitarias de Angular aparecen en "Fuera de las pruebas".
+  - RESERVA_PROPIA. En la fila 7 y en el hallazgo 1 pone que se prueba en
+    unitario y que, por la API, la prueba espera RESERVA_NO_PENDIENTE.
+  - Reloj del navegador. Sale de los hallazgos y pasa a un apartado nuevo,
+    "Limitaciones", junto con la de los solapes simultáneos.
+
+  No he hecho commit.
+
+  Antes de escribir la prueba de concurrencia tienes que decidir qué hace cuando
+  falla. Lo más probable es que falle, porque el service comprueba el solape y
+  guarda en pasos separados, y no podemos tocar src/. Hay dos opciones:
+  - Marcarla como fallo esperado (xfail). La suite sigue en verde y la
+    limitación queda documentada.
+  - Dejarla en rojo como evidencia del defecto.
+
+  ¿Cuál prefieres?
+
+✻ Brewed for 29s · done 2:54 PM
+
+❯ dejemosla en rojo.                                                            
+
+⏺ Update(docs/pruebas.md)
+  ⎿  Added 1 line, removed 1 line
+      47 
+      48  ## Limitaciones
+      49 
+      50 -- **Solapes con peticiones simultáneas.** El enunciado asume qu
+         -e el solape no está garantizado ante peticiones simultáneas: el
+         - service comprueba el solape y guarda en pasos separados. La pr
+         -ueba de la funcionalidad 3 puede fallar, o fallar solo a veces,
+         - por esa limitación, y no se cambia `src/` para que pase.      
+      50 +- **Solapes con peticiones simultáneas.** El enunciado asume qu
+         +e el solape no está garantizado ante peticiones simultáneas: el
+         + service comprueba el solape y guarda en pasos separados. La pr
+         +ueba de la funcionalidad 3 puede fallar, o fallar solo a veces,
+         + por esa limitación, y no se cambia `src/` para que pase. Se de
+         +ja en rojo, sin marcarla como fallo esperado (`xfail`), como ev
+         +idencia del defecto.                                           
+      51  - **Reloj del navegador.** El frontend calcula "hoy" y el plazo
+           de 30 días con la hora del navegador, y el backend con la de M
+          adrid. Si no coinciden (otra zona horaria, cerca de medianoche)
+          , el calendario puede ofrecer días que la API rechaza o al revé
+          s. No se prueba: las pruebas de interfaz evitan los extremos (h
+          oy, el día 30 y cerca de medianoche).
+
+⏺ He anotado la decisión en docs/pruebas.md, en "Limitaciones". La prueba de los
+  solapes con peticiones simultáneas se deja en rojo, sin xfail, como evidencia
+  del defecto.
+
+  Siguen sin commit los cambios de este mensaje y los del anterior.
+
+✻ Cooked for 4s · done 2:55 PM
+
+❯ haz commit                                                                    
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He hecho el commit bd153b8 "Ajusta pruebas.md: concurrencia en rojo, todo en
+  Python y limitaciones" en la rama GCA-A2. Recoge los cambios de los dos
+  mensajes anteriores. No queda nada sin guardar y no he hecho push.
+
+✻ Crunched for 4s · done 2:57 PM
+
+❯ Vamos a montar el entorno de pruebas del backend según docs/pruebas.md. Antes 
+  de crear nada, quiero entender dos problemas:                                 
+                                                                                
+  - La base de datos se crea al importar app/common/database.py.                
+  - El reloj está en app/common/service.py (ahora()).                           
+                                                                                
+  Léelos y explícame cómo aislarías la base de datos (una SQLite temporal por   
+  prueba que no toque reservas.db) y cómo fijarías el reloj a una fecha y hora  
+  de Madrid que cada prueba pueda cambiar. Hazlo sin tocar codigo del backend.  
+  Si hay varias opciones, dame los pros y contras y tu recomendación. No crees  
+  ni modifiques ficheros todavía.                                               
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Los dos problemas tienen solución sin tocar el backend. Mi recomendación:
+  - Base de datos: apuntar la variable RESERVAS_DB_PATH a una carpeta temporal
+    antes de importar app, y dar a cada prueba su propia SQLite con
+    SessionLocal.configure(bind=...).
+  - Reloj: sustituir common_service.ahora() con monkeypatch, mediante una
+    fixture que fija por defecto una fecha y hora de Madrid y que cada prueba
+    puede cambiar.
+
+  No he creado ni modificado ningún fichero.
+
+  1. Base de datos
+
+  Qué pasa al importar app/common/database.py:
+  - La ruta se lee una sola vez: RUTA_BD = Path(os.getenv("RESERVAS_DB_PATH", 
+    ...)).
+  - El engine se crea al importar y se le registra el listener que activa PRAGMA
+    foreign_keys=ON.
+  - SessionLocal = sessionmaker(bind=engine).
+  - Los cuatro repositories hacen from app.common.database import SessionLocal.
+    Cada uno guarda su propia referencia, así que reasignar
+    database.SessionLocal = otra no les llega. Pero todos comparten el mismo
+    objeto sessionmaker.
+  - main.py llama a crear_tablas() con ese engine global al arrancar. Eso pasa
+    al abrir with TestClient(app).
+
+  Opciones
+
+  Opción: A. Solo la variable de entorno
+  Cómo: En el conftest.py raíz, antes de cualquier import app,
+    RESERVAS_DB_PATH apunta a un fichero en una carpeta temporal. Entre
+    pruebas se vacían las tablas o se recrean (drop_all / create_all).
+  Pros: Nada que sustituir: se usa el código tal cual.
+  Contras: Una sola BD para toda la sesión: el aislamiento depende de
+    limpiarla bien. Si alguien importa app antes que el conftest, se usa
+    reservas.db.
+  ────────────────────────────────────────
+  Opción: B. Una SQLite por prueba con SessionLocal.configure(bind=...)
+  Cómo: Una fixture crea un engine en tmp_path/test.db, le registra el mismo
+    listener de claves foráneas (database._activar_claves_foraneas), crea las
+    tablas y hace database.SessionLocal.configure(bind=engine_prueba). Al
+    acabar, lo devuelve al original y cierra el engine.
+  Pros: Aislamiento total: cada prueba parte de una BD vacía y pytest borra
+    tmp_path. Funciona porque los repositories comparten el objeto
+    sessionmaker y configure lo cambia sin reasignarlo.
+  Contras: Hay que acordarse del listener: sin él, las claves foráneas no se
+    comprueban. El engine global sigue existiendo (lo usan crear_tablas y el
+    arranque).
+  ────────────────────────────────────────
+  Opción: C. SQLite en memoria (:memory: + StaticPool)
+  Cómo: Igual que B, pero en memoria.
+  Pros: Lo más rápido.
+  Contras: StaticPool usa una única conexión compartida, así que la prueba de
+    concurrencia (funcionalidad 3) no probaría nada real. Se comporta distinto
+    de un fichero.
+
+  Recomendación: A como red de seguridad y B para aislar cada prueba.
+  - RESERVAS_DB_PATH apunta a un fichero temporal desde el conftest.py raíz, así
+    ni el arranque de la app ni ningún despiste tocan reservas.db.
+  - Una fixture por prueba con su fichero en tmp_path, enlazado con configure.
+  - Fichero y no memoria, porque la prueba de concurrencia necesita varias
+    conexiones reales.
+
+  Coste: crear las tablas en SQLite cuesta milisegundos, pero crear usuarios con
+  crear_usuario cuesta mucho. bcrypt usa por defecto 12 rondas, unos 0,2–0,3 s
+  por usuario. Propongo calcular el hash de la contraseña una vez por sesión e
+  insertar los Usuario con ese hash ya hecho.
+
+  2. Reloj
+
+  Qué hay en app/common/service.py:
+  - ahora() devuelve datetime.now(ZONA_HORARIA) y hoy() llama a ahora().
+  - Todos los usos en reglas pasan por el atributo del módulo
+    (common_service.ahora()): las 8 llamadas de reservas/service.py y seed.py.
+    Por eso basta con sustituir app.common.service.ahora, y hoy() lo hereda.
+  - creada_en y resuelta_en salen de a_utc(ahora), así que también quedan
+    fijados.
+  - No lo usa usuarios/service.py:73: el JWT se firma con
+    datetime.now(timezone.utc). Eso es bueno, porque con el reloj fijado el
+    token sigue siendo válido en tiempo real. La caducidad se prueba fabricando
+    un token con exp pasado, como ya dice pruebas.md.
+  - Tampoco lo usa _MANANA de reservas/controller.py, que se calcula al
+    importar, pero solo sirve de ejemplo en /docs.
+
+  Opciones
+
+  Opción: 1. monkeypatch.setattr(common_service, "ahora", ...) en una fixture
+  Pros: Sin dependencias: es el punto que el código dejó para esto ("en los
+    tests basta con sustituir ahora()"). Vale igual en unitario e integración
+    (TestClient va en el mismo proceso, también con hilos).
+  Contras: Solo afecta a lo que pasa por common_service.ahora. Hoy es todo lo
+    que importa, pero si alguien añade un datetime.now() en una regla, se
+    escaparía.
+  ────────────────────────────────────────
+  Opción: 2. freezegun o time-machine
+  Pros: Congela datetime.now y time.time en todo el proceso, incluido el JWT.
+  Contras: Una dependencia más. Congelar también el JWT no hace falta y
+    complica: hay que cuadrar la caducidad con el reloj congelado. Con
+    ZoneInfo y varios hilos es más delicado.
+
+  Recomendación: la opción 1. Concretamente, una fixture reloj que:
+  - es autouse y fija por defecto una hora de Madrid conocida (por ejemplo, un
+    lunes a las 09:00), para que ninguna prueba dependa del día en que se
+    ejecute;
+  - devuelve un objeto con reloj.fijar(fecha, hora) y reloj.avanzar(...), para
+    que cada prueba la cambie, incluso a mitad (crear a las 09:00, avanzar a las
+    10:00 e intentar cancelar);
+  - construye siempre los datetime con common_service.ZONA_HORARIA, que es
+    ZoneInfo("Europe/Madrid"), y no con un desfase fijo. _ha_empezado combina
+    fecha y hora con ahora.tzinfo, y con un desfase fijo el horario de verano
+    saldría mal.
+
+  Límite: las pruebas de Playwright van contra un uvicorn en otro proceso, así
+  que este reloj no les llega. Ya está anotado en pruebas.md: usan fechas de
+  mañana en adelante.
+
+  Si te parece bien, el siguiente paso sería pedirte permiso para las
+  dependencias (pytest y httpx) y luego crear el conftest.py con estas dos
+  fixtures.
+
+✻ Churned for 49s · done 3:01 PM
+
+❯ De acuerdo con tu propuesta. Crea:                                            
+  1. src/backend/requirements-dev.txt: que incluya el requirements.txt de la    
+  aplicación y añada pytest, pytest-cov, httpx, playwright y pytest-playwright, 
+  con versiones fijadas.                                                        
+  2. scripts/instalar-pruebas.sh en la raíz: que cree el entorno virtual,       
+  instale requirements-dev.txt y descargue el Chromium de Playwright.           
+  3. .coverage y htmlcov/ en el .gitignore.                                     
+                                                                                
+  Dame el comando para ejecutar el script. No toques src/backend/app            
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Write(src/backend/requirements-dev.txt)
+  ⎿  Wrote 7 lines to src/backend/requirements-dev.txt
+      1 -r requirements.txt
+      2 
+      3 pytest==9.2.0
+      4 pytest-cov==7.1.0
+      5 httpx==0.29.0
+      6 playwright==1.66.0
+      7 pytest-playwright==0.10.0
+
+⏺ Write(scripts/instalar-pruebas.sh)
+  ⎿  Wrote 25 lines to scripts/instalar-pruebas.sh
+       1 #!/usr/bin/env bash
+       2 # Prepara el entorno de pruebas del backend: entorno virtual, de
+         pendencias
+       3 # de desarrollo y el Chromium de Playwright.
+       4 #
+       5 # Se lanza desde cualquier sitio: bash scripts/instalar-pruebas.
+         sh
+       6 
+       7 set -euo pipefail
+       8 
+     … +17 lines (ctrl+o to expand)
+⏺ Update(.gitignore)
+  ⎿  Added 4 lines
+       7  .mypy_cache/
+       8  .ruff_cache/
+       9 
+      10 +# Cobertura de las pruebas                                     
+      11 +.coverage                                                      
+      12 +htmlcov/                                                       
+      13 +                                                               
+      14  # Node y Angular
+      15  node_modules/
+      16  dist/
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He creado los tres cambios. No he tocado src/backend/app ni he ejecutado nada.
+
+  1. src/backend/requirements-dev.txt. Incluye requirements.txt (con -r) y fija
+  estas versiones, que son las últimas en PyPI para Python 3.10:
+
+  ┌───────────────────┬─────────┐
+  │      Paquete      │ Versión │
+  ├───────────────────┼─────────┤
+  │ pytest            │ 9.2.0   │
+  ├───────────────────┼─────────┤
+  │ pytest-cov        │ 7.1.0   │
+  ├───────────────────┼─────────┤
+  │ httpx             │ 0.29.0  │
+  ├───────────────────┼─────────┤
+  │ playwright        │ 1.66.0  │
+  ├───────────────────┼─────────┤
+  │ pytest-playwright │ 0.10.0  │
+  └───────────────────┴─────────┘
+
+  2. scripts/instalar-pruebas.sh. Es ejecutable y se puede lanzar desde
+  cualquier carpeta. Hace tres cosas:
+  - Crea el entorno virtual con python3.10 en src/backend/.venv, donde lo pone
+    el README, solo si no existe todavía. Si ya tienes uno, lo reutiliza.
+  - Actualiza pip e instala requirements-dev.txt.
+  - Descarga el Chromium de Playwright.
+
+  He añadido por mi cuenta la actualización de pip, que no pediste.
+
+  3. .gitignore. Ahora ignora .coverage y htmlcov/, en un bloque "Cobertura de
+  las pruebas".
+
+  Para ejecutarlo, desde la raíz del repositorio:
+
+  bash scripts/instalar-pruebas.sh
+
+  En la raíz también hay un .venv que el script no usa. No he hecho commit.
+
+✻ Brewed for 21s · done 3:03 PM
+
+!  bash scripts/instalar-pruebas.sh                                             
+  ⎿  [… earlier output omitted; full output:
+     /private/tmp/claude-504/-Users-raul-quiros-master-GCA-GCA-A2/3a56897f-6896-
+     4caf-9c66-bf72b6734b83/tasks/bozqdu10y.output]
+     Collecting certifi (from httpx==0.29.0->-r
+     /Users/raul.quiros/master/GCA/GCA-A2/src/backend/requirements-dev.txt (line
+     5))
+       Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+     Collecting httpcore==1.* (from httpx==0.29.0->-r
+     /Users/raul.quiros/master/GCA/GCA-A2/src/backend/requirements-dev.txt (line
+     5))
+       Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+     Requirement already satisfied: idna in
+     ./src/backend/.venv/lib/python3.10/site-packages (from httpx==0.29.0->-r
+     /Users/raul.quiros/master/GCA/GCA-A2/src/backend/requirements-dev.txt (line
+     5)) (3.22)
+     Collecting greenlet<4.0.0,>=3.1.1 (from playwright==1.66.0->-r
+     /Users/raul.quiros/master/GCA/GCA-A2/src/backend/requirements-dev.txt (line
+     6))
+       Downloading
+     greenlet-3.5.6-cp310-cp310-macosx_11_0_universal2.whl.metadata (3.8 kB)
+     Collecting python-slugify<10.0.0,>=6.0.0 (from
+     pytest-playwright==0.10.0->-r
+     /Users/raul.quiros/master/GCA/GCA-A2/src/backend/requirements-dev.txt (line
+     7))
+       Downloading python_slugify-9.2.1-py3-none-any.whl.metadata (13 kB)
+     Collecting text-unidecode>=1.3 (from
+     python-slugify<10.0.0,>=6.0.0->pytest-playwright==0.10.0->-r
+     /Users/raul.quiros/master/GCA/GCA-A2/src/backend/requirements-dev.txt (line
+     7))
+       Downloading text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+     Requirement already satisfied: annotated-types>=0.6.0 in
+     ./src/backend/.venv/lib/python3.10/site-packages (from
+     pydantic>=2.9.0->fastapi==0.162.5->-r
+     /Users/raul.quiros/master/GCA/GCA-A2/src/backend/requirements.txt (line 1))
+     (0.8.0)
+     Requirement already satisfied: pydantic-core==2.50.5 in
+     ./src/backend/.venv/lib/python3.10/site-packages (from
+     pydantic>=2.9.0->fastapi==0.162.5->-r
+     /Users/raul.quiros/master/GCA/GCA-A2/src/backend/requirements.txt (line 1))
+     (2.50.5)
+     Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+     Using cached pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+     Using cached httpx-0.29.0-py3-none-any.whl (73 kB)
+     Downloading playwright-1.66.0-py3-none-macosx_11_0_arm64.whl (48.9 MB)
+     Command did not complete within its 120s timeout and was moved to the
+     background (ID: bozqdu10y). Output is being written to:
+     /private/tmp/claude-504/-Users-raul-quiros-master-GCA-GCA-A2/3a56897f-6896-
+     4caf-9c66-bf72b6734b83/tasks/bozqdu10y.output. You will be notified when it
+     completes. It is running now: do not start a second copy while it runs. To
+     check interim output, use Read on that file path.
+
+❯ commitea                                                                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He hecho el commit 049c254 "Añade las dependencias y el script de instalación
+  del entorno de pruebas" en la rama GCA-A2, con .gitignore,
+  src/backend/requirements-dev.txt y scripts/instalar-pruebas.sh. No queda nada
+  sin guardar y no he hecho push.
+
+  La instalación no había terminado cuando se cortó la salida que veo: la última
+  línea es la descarga de Playwright. Si al acabar da algún error, pégamelo.
+
+✻ Cogitated for 5s · done 3:07 PM
+
+❯ Crea tests/conftest.py con la base de datos y el reloj, siguiendo tu          
+  recomendación:                                                                
+                                                                                
+  Base de datos:                                                                
+  - al principio del fichero, antes de cualquier import de app,                 
+  RESERVAS_DB_PATH apunta a un fichero temporal, para que ni el arranque ni un  
+  import temprano toquen reservas.db                                            
+  - una fixture por prueba con su propia SQLite en tmp_path                     
+  - en fichero, no en memoria, por la prueba de concurrencia                    
+                                                                                
+  Reloj (opción 1):                                                             
+  - fixture autouse que sustituye common_service.ahora con monkeypatch y fija   
+  por defecto un lunes a las 09:00 de Madrid                                    
+  - que devuelva un objeto con fijar(fecha, hora) y avanzar(...)                
+  - datetimes siempre con common_service.ZONA_HORARIA, nunca con un desfase     
+  fijo.                                                                         
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(src/backend/tests/conftest.py)
+  ⎿  Wrote 112 lines to src/backend/tests/conftest.py
+       1 """Fixtures comunes de las pruebas del backend: la base de datos
+          y el reloj.
+       2 
+       3 app/common/database.py crea su engine al importarse, con la ruta
+          que tenga
+       4 RESERVAS_DB_PATH en ese momento. Por eso la variable se fija aqu
+         í, antes de
+       5 cualquier import de app: así ni el arranque de la aplicación ni
+         un import
+       6 temprano tocan reservas.db.
+     … +106 lines (ctrl+o to expand)
+
+⏺ Update(src/backend/tests/conftest.py)
+  ⎿  Added 1 line, removed 1 line
+      41 
+      42 
+      43  @pytest.fixture
+      44 -def bd(tmp_path: Path) -> Engine:                              
+      44 +def bd(tmp_path: Path) -> Iterator[Engine]:                    
+      45      """Una SQLite vacía, con las tablas creadas, solo para esta
+           prueba.
+      46 
+      47      En fichero y no en memoria: la prueba de concurrencia neces
+          ita varias
+
+⏺ Update(src/backend/tests/conftest.py)
+  ⎿  Added 1 line
+      15  _RUTA_BD_ARRANQUE = _CARPETA_TEMPORAL / "arranque.db"
+      16  os.environ["RESERVAS_DB_PATH"] = str(_RUTA_BD_ARRANQUE)
+      17 
+      18 +from collections.abc import Iterator  # noqa: E402             
+      19  from datetime import date, datetime, time, timedelta, timezone
+           # noqa: E402
+      20 
+      21  import pytest  # noqa: E402
+
+⏺ He creado el conftest.py con la base de datos y el reloj, pero en
+  src/backend/tests/conftest.py, no en tests/ de la raíz como pediste. Así
+  import app funciona lanzando pytest desde src/backend, sin añadir
+  configuración. Si lo quieres en la raíz, lo muevo y añado la configuración de
+  pytest que haga falta. No lo he ejecutado.
+
+  Base de datos
+  - Lo primero del fichero, antes de importar nada de app, es apuntar
+    RESERVAS_DB_PATH a un arranque.db dentro de una carpeta temporal. Esa
+    carpeta se borra al terminar la sesión de pytest.
+  - He añadido una comprobación que no pediste: si app ya se hubiera importado
+    antes, la ruta no coincidiría y el conftest para con un error, en vez de
+    arriesgarse a usar reservas.db.
+  - La fixture bd da a cada prueba una SQLite en fichero dentro de tmp_path. Le
+    registra el listener de claves foráneas de la aplicación, crea las tablas y
+    enlaza SessionLocal.configure(bind=...). Al acabar la prueba lo devuelve al
+    engine original.
+  - bd no es autouse, para que las pruebas unitarias no creen base de datos. Las
+    de integración la piden por nombre.
+
+  Reloj
+  - La fixture reloj es autouse y sustituye common_service.ahora con
+    monkeypatch. Por defecto fija el lunes 14 de diciembre de 2026 a las 09:00
+    de Madrid. hoy() queda fijado también, porque llama a ahora() a través del
+    módulo.
+  - Devuelve un objeto Reloj con:
+    - fijar(fecha, hora), que construye la hora con common_service.ZONA_HORARIA;
+    - avanzar(...), que admite avanzar(timedelta(hours=1)) o avanzar(hours=1);
+    - ahora() y hoy(), que añadí para que las pruebas puedan calcular fechas
+      relativas.
+  - avanzar suma en UTC y vuelve a Madrid, para que salga bien también si cruza
+    un cambio de hora.
+
+  Sin pruebas todavía, pytest acabará con "no tests ran" (código de salida 5).
+  Para lanzarlo:
+
+  cd src/backend
+  source .venv/bin/activate
+  python -m pytest
+
+  Hace falta python -m pytest y no pytest a secas: así la carpeta src/backend
+  entra en el sys.path.
+
+  No he hecho commit.
+
+✻ Cogitated for 50s · done 3:10 PM
+
+※ recap: Estamos montando el entorno de pruebas del backend en la rama GCA-A2, y acabo de crear src/backend/tests/conftest.py con la base de datos temporal y el reloj fijo, sin commit. Falta que decidas si lo dejo ahí o lo muevo a tests/ en la raíz. (turn off recaps in /config)
+
+❯ me sale esto:                                                                 
+       ...  backend   GCA-A2  ?1  15:31  0.023s  python -m     
+  pytest                                                                        
+  /Users/raul.quiros/master/GCA/GCA-A1/src/backend/.venv/bin/python: No module  
+  named pytest                                                                  
+       ...  backend   GCA-A2  ?1  15:31  0.042s   ERROR     
+  pwd                                                                           
+  /Users/raul.quiros/master/GCA/GCA-A2/src/backend                              
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ El error viene de que tienes activado el entorno virtual del otro trabajo: el
+  python que se ejecuta es
+  /Users/raul.quiros/master/GCA/GCA-A1/src/backend/.venv/bin/python. El de este
+  repositorio sí tiene pytest instalado, en GCA-A2/src/backend/.venv.
+
+  Cambia de entorno y vuelve a lanzarlo, desde src/backend:
+
+  deactivate
+  source .venv/bin/activate
+  python -m pytest
+
+  Antes de lanzar, which python debería apuntar a
+  …/GCA-A2/src/backend/.venv/bin/python.
+
+  Como todavía no hay pruebas, lo esperado es que acabe con "no tests ran", con
+  código de salida 5.
+
+  Aparte, he mirado cómo acabó la instalación. pytest y playwright están
+  instalados, pero la salida que tengo se corta con la descarga de Chromium al
+  20 %. Antes de las pruebas de interfaz conviene completarla, con el entorno de
+  GCA-A2 activado:
+
+  python -m playwright install chromium
+
+  Si ya estaba descargado del todo, no vuelve a bajar nada.
+
+✻ Cooked for 8s · done 3:32 PM
+
+❯ which python me sale en A1                                                    
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ El problema es el .venv de GCA-A2/src/backend: está copiado del trabajo
+  anterior. Su bin/activate tiene escrito
+  VIRTUAL_ENV="/Users/raul.quiros/master/GCA/GCA-A1/src/backend/.venv", así que
+  al activarlo el PATH apunta a GCA-A1 y python es el de allí.
+
+  Además, su pyvenv.cfg toma el intérprete de GCA-A1/src/backend/.venv/bin en
+  vez del Python 3.10 del sistema, así que también depende de que GCA-A1 exista.
+
+  El script de instalación no lo notó, porque llama directamente a
+  .venv/bin/python sin activar nada. Por eso pytest sí se instaló en GCA-A2.
+
+  Lo más limpio es borrar ese entorno y que el script lo cree de nuevo. Desde la
+  raíz del repositorio:
+
+  deactivate
+  rm -rf src/backend/.venv
+  bash scripts/instalar-pruebas.sh
+  cd src/backend
+  source .venv/bin/activate
+  which python
+  python -m pytest
+
+  which python debería mostrar …/GCA-A2/src/backend/.venv/bin/python. Como
+  todavía no hay pruebas, pytest acabará con "no tests ran", con código de
+  salida 5.
+
+  El script vuelve a descargar Chromium, así que de paso se completa la descarga
+  que se quedó a medias.
+
+✻ Crunched for 9s · done 3:33 PM
+
+※ recap: Estamos montando el entorno de pruebas del backend en la rama GCA-A2, y tests/conftest.py ya está escrito. Lo siguiente es que borres src/backend/.venv (copiado de GCA-A1), relances scripts/instalar-pruebas.sh y compruebes que python -m pytest arranca.
+
+⏺ Background command " bash scripts/instalar-pruebas.sh" failed with exit code 1
+
+∷ API Error: Can't reach the API server — check your internet or DNS 
+  (ENOTFOUND)
+
+❯      ...  backend   GCA-A2  ?1  15:37  0.025s  which python  
+  /Users/raul.quiros/master/GCA/GCA-A1/.venv/bin/python                         
+       ...  backend   GCA-A2  ?1  16:17  0.015s  deactivate    
+  rm -rf src/backend/.venv                                                      
+  bash scripts/instalar-pruebas.sh                                              
+  cd src/backend                                                                
+  source .venv/bin/activate                                                     
+  which python                                                                  
+  python -m pytest                                                              
+  bash: scripts/instalar-pruebas.sh: No such file or directory                  
+  cd: no such file or directory: src/backend                                    
+  source: no such file or directory: .venv/bin/activate                         
+  /Users/raul.quiros/.pyenv/shims/python                                        
+  /Users/raul.quiros/.pyenv/versions/3.10.14/bin/python: No module named pytest 
+       ...  backend   GCA-A2  ?1  16:17  0.484s   ERROR     
+  which python                                                                  
+  /Users/raul.quiros/.pyenv/shims/python                                        
+  ya no sale en a1, pero sigue fallando                                         
+
+  Listed 2 directories · 1 failed (ctrl+o to expand)
+
+⏺ Hay dos fallos distintos.
+
+  1. Los comandos se lanzaron desde src/backend, no desde la raíz. Por eso no
+  encontró scripts/instalar-pruebas.sh ni src/backend. Al final no se activó
+  ningún entorno y quedó el Python de pyenv, sin pytest.
+
+  El .venv viejo de src/backend ya no existe, así que esa parte está hecha.
+
+  2. La primera instalación falló descargando Chromium. Se cortó por ETIMEDOUT
+  al 70 %. Al reintentar, el entorno ya se había borrado y dio ENOENT. Fue un
+  problema de red y de que el entorno desapareció a mitad, no del script.
+
+  Lánzalo así, empezando por ir a la raíz:
+
+  cd /Users/raul.quiros/master/GCA/GCA-A2
+  bash scripts/instalar-pruebas.sh
+  cd src/backend
+  source .venv/bin/activate
+  which python
+  python -m pytest
+
+  which python debería mostrar …/GCA-A2/src/backend/.venv/bin/python. Como aún
+  no hay pruebas, pytest acabará con "no tests ran", con código de salida 5.
+
+  Si vuelve a cortarse la descarga de Chromium, no hace falta repetir todo el
+  script. Con el entorno ya activado, reintenta solo la descarga:
+
+  python -m playwright install chromium
+
+✻ Cogitated for 13s · done 4:18 PM
+
+❯ ahora sí. commitea                                                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He hecho el commit 40368fe "Añade el conftest de las pruebas del backend con
+  la base de datos y el reloj" en la rama GCA-A2. Solo lleva
+  src/backend/tests/conftest.py. No queda nada sin guardar y no he hecho push.
+✻ Churned for 3s · done 4:21 PM
+
+※ recap: Estamos montando el entorno de pruebas del backend en la rama GCA-A2: el plan está en pruebas.md, y el entorno virtual y el conftest con la base de datos y el reloj ya funcionan. Lo siguiente es escribir las primeras pruebas unitarias o de integración.
+
+❯ Amplía tests/conftest.py con:                                                 
+  - un cliente de la API que use la base de datos de cada prueba                
+  - una forma sencilla de obtener el token de un trabajador y de un responsable 
+  - funciones para crear usuarios, recursos y reservas sin pasar por seed.py    
+                                                                                
+  Para no calcular el bcrypt en cada usuario, calcula el hash de la contraseña  
+  una vez por sesión e inserta los usuarios con ese hash                        
+  ⎿  2 skills available
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(src/backend/tests/conftest.py)
+  ⎿  Added 7 lines
+      15  _RUTA_BD_ARRANQUE = _CARPETA_TEMPORAL / "arranque.db"
+      16  os.environ["RESERVAS_DB_PATH"] = str(_RUTA_BD_ARRANQUE)
+      17 
+      18 +import itertools  # noqa: E402                                 
+      19  from collections.abc import Iterator  # noqa: E402
+      20  from datetime import date, datetime, time, timedelta, timezone
+           # noqa: E402
+      21 
+      22  import pytest  # noqa: E402
+      23 +from fastapi.testclient import TestClient  # noqa: E402        
+      24  from sqlalchemy import Engine, create_engine, event  # noqa: E4
+          02
+      25 
+      26  from app import entidades  # noqa: E402, F401  (registra las en
+          tidades en Base.metadata)
+      27  from app.common import database  # noqa: E402
+      28  from app.common import service as common_service  # noqa: E402
+      29 +from app.main import app  # noqa: E402                         
+      30 +from app.recursos.model import Equipo, Recurso, Sala, TipoRecur
+         +so, Vehiculo  # noqa: E402                                     
+      31 +from app.reservas.model import EstadoReserva, Reserva  # noqa: 
+         +E402                                                           
+      32 +from app.usuarios import service as usuarios_service  # noqa: E
+         +402                                                            
+      33 +from app.usuarios.model import Rol, Usuario  # noqa: E402      
+      34 
+      35  # Si app se hubiera importado antes que este fichero, el engine
+           global
+      36  # apuntaría a otra base de datos, quizá a reservas.db.
+
+⏺ Now the new sections at the end of the file.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(src/backend/tests/conftest.py)
+  ⎿  Added 179 lines
+      118      reloj = Reloj(MOMENTO_POR_DEFECTO)
+      119      monkeypatch.setattr(common_service, "ahora", reloj.ahora)
+      120      return reloj
+      121 +                                                              
+      122 +                                                              
+      123 +# --- Datos de prueba ----------------------------------------
+          +-----------------                                             
+      124 +                                                              
+      125 +# La contraseña de todos los usuarios de prueba.              
+      126 +CONTRASENA = "Contrasena-de-prueba"                           
+      127 +                                                              
+      128 +                                                              
+      129 +@pytest.fixture(scope="session")                              
+      130 +def hash_contrasena() -> str:                                 
+      131 +    """El hash bcrypt de CONTRASENA, calculado una sola vez po
+          +r sesión."""                                                  
+      132 +    return usuarios_service.hashear_contrasena(CONTRASENA)    
+      133 +                                                              
+      134 +                                                              
+      135 +class Datos:                                                  
+      136 +    """Crea usuarios, recursos y reservas en la base de datos 
+          +de la prueba.                                                 
+      137 +                                                              
+      138 +    Guarda las entidades directamente, sin pasar por seed.py n
+          +i por los                                                     
+      139 +    services: las reservas no comprueban ninguna regla, así qu
+          +e se puede                                                    
+      140 +    preparar cualquier estado (rechazadas, de días pasados, so
+          +lapadas...).                                                  
+      141 +    Los nombres que no se indican se generan distintos en cada
+          + llamada.                                                     
+      142 +    """                                                       
+      143 +                                                              
+      144 +    contrasena = CONTRASENA                                   
+      145 +                                                              
+      146 +    def __init__(self, hash_contrasena: str, reloj: Reloj) -> 
+          +None:                                                         
+      147 +        self._hash_contrasena = hash_contrasena               
+      148 +        self._reloj = reloj                                   
+      149 +        self._contador = itertools.count(1)                   
+      150 +                                                              
+      151 +    def _guardar(self, entidad):                              
+      152 +        with database.SessionLocal(expire_on_commit=False) as 
+          +session:                                                      
+      153 +            session.add(entidad)                              
+      154 +            session.commit()                                  
+      155 +        return entidad                                        
+      156 +                                                              
+      157 +    # --- Usuarios ---                                        
+      158 +                                                              
+      159 +    def usuario(                                              
+      160 +        self, rol: Rol = Rol.TRABAJADOR, usuario: str | None =
+          + None, nombre: str | None = None                              
+      161 +    ) -> Usuario:                                             
+      162 +        n = next(self._contador)                              
+      163 +        return self._guardar(                                 
+      164 +            Usuario(                                          
+      165 +                usuario=usuario or f"usuario{n}",             
+      166 +                nombre=nombre or f"Usuario {n}",              
+      167 +                contrasena_hash=self._hash_contrasena,        
+      168 +                rol=rol,                                      
+      169 +            )                                                 
+      170 +        )                                                     
+      171 +                                                              
+      172 +    def trabajador(self, **campos) -> Usuario:                
+      173 +        return self.usuario(Rol.TRABAJADOR, **campos)         
+      174 +                                                              
+      175 +    def responsable(self, **campos) -> Usuario:               
+      176 +        return self.usuario(Rol.RESPONSABLE, **campos)        
+      177 +                                                              
+      178 +    def token(self, usuario: Usuario) -> str:                 
+      179 +        """Un token válido del usuario, sin pasar por el login
+          + (que calcularía bcrypt)."""                                  
+      180 +        return usuarios_service._crear_token(usuario)         
+      181 +                                                              
+      182 +    def cabeceras(self, usuario: Usuario) -> dict[str, str]:  
+      183 +        """Las cabeceras para llamar a la API como ese usuario
+          +."""                                                          
+      184 +        return {"Authorization": f"Bearer {self.token(usuario)
+          +}"}                                                           
+      185 +                                                              
+      186 +    # --- Recursos ---                                        
+      187 +                                                              
+      188 +    def sala(self, nombre: str | None = None, capacidad: int =
+          + 8, activo: bool = True) -> Sala:                             
+      189 +        n = next(self._contador)                              
+      190 +        return self._guardar(                                 
+      191 +            Sala(                                             
+      192 +                nombre=nombre or f"Sala {n}",                 
+      193 +                descripcion="Sala de prueba.",                
+      194 +                ubicacion="Planta 1",                         
+      195 +                capacidad=capacidad,                          
+      196 +                activo=activo,                                
+      197 +            )                                                 
+      198 +        )                                                     
+      199 +                                                              
+      200 +    def vehiculo(                                             
+      201 +        self, nombre: str | None = None, matricula: str | None
+          + = None, activo: bool = True                                  
+      202 +    ) -> Vehiculo:                                            
+      203 +        n = next(self._contador)                              
+      204 +        return self._guardar(                                 
+      205 +            Vehiculo(                                         
+      206 +                nombre=nombre or f"Vehículo {n}",             
+      207 +                descripcion="Vehículo de prueba.",            
+      208 +                ubicacion="Aparcamiento",                     
+      209 +                matricula=matricula or f"{n:04d} TST",        
+      210 +                activo=activo,                                
+      211 +            )                                                 
+      212 +        )                                                     
+      213 +                                                              
+      214 +    def equipo(                                               
+      215 +        self, nombre: str | None = None, numero_serie: str | N
+          +one = None, activo: bool = True                               
+      216 +    ) -> Equipo:                                              
+      217 +        n = next(self._contador)                              
+      218 +        return self._guardar(                                 
+      219 +            Equipo(                                           
+      220 +                nombre=nombre or f"Equipo {n}",               
+      221 +                descripcion="Equipo de prueba.",              
+      222 +                ubicacion="Almacén",                          
+      223 +                numero_serie=numero_serie or f"TST-{n:04d}",  
+      224 +                activo=activo,                                
+      225 +            )                                                 
+      226 +        )                                                     
+      227 +                                                              
+      228 +    # --- Reservas ---                                        
+      229 +                                                              
+      230 +    def reserva(                                              
+      231 +        self,                                                 
+      232 +        recurso: Recurso,                                     
+      233 +        solicitante: Usuario,                                 
+      234 +        fecha: date | None = None,                            
+      235 +        hora_inicio: time | int | None = None,                
+      236 +        hora_fin: time | int | None = None,                   
+      237 +        motivo: str = "Motivo de prueba",                     
+      238 +        estado: EstadoReserva = EstadoReserva.PENDIENTE,      
+      239 +        resuelta_por: Usuario | None = None,                  
+      240 +        motivo_rechazo: str | None = None,                    
+      241 +    ) -> Reserva:                                             
+      242 +        """Guarda una reserva tal cual, sin comprobar reglas. 
+      243 +                                                              
+      244 +        Por defecto: mañana según el reloj de la prueba, pendi
+          +ente y, si es                                                 
+      245 +        una sala sin horas, de 10:00 a 11:00. Las horas admite
+          +n un entero (10).                                             
+      246 +        Si se indica resuelta_por, resuelta_en es la hora de c
+          +reación.                                                      
+      247 +        """                                                   
+      248 +        if recurso.tipo is TipoRecurso.SALA and hora_inicio is
+          + None and hora_fin is None:                                   
+      249 +            hora_inicio, hora_fin = 10, 11                    
+      250 +        creada_en = common_service.a_utc(self._reloj.ahora()) 
+      251 +        return self._guardar(                                 
+      252 +            Reserva(                                          
+      253 +                recurso_id=recurso.id,                        
+      254 +                solicitante_id=solicitante.id,                
+      255 +                fecha=fecha or self._reloj.hoy() + timedelta(d
+          +ays=1),                                                       
+      256 +                hora_inicio=_a_hora(hora_inicio),             
+      257 +                hora_fin=_a_hora(hora_fin),                   
+      258 +                motivo=motivo,                                
+      259 +                estado=estado,                                
+      260 +                resuelta_por_id=resuelta_por.id if resuelta_po
+          +r else None,                                                  
+      261 +                resuelta_en=creada_en if resuelta_por else Non
+          +e,                                                            
+      262 +                motivo_rechazo=motivo_rechazo,                
+      263 +                creada_en=creada_en,                          
+      264 +            )                                                 
+      265 +        )                                                     
+      266 +                                                              
+      267 +                                                              
+      268 +def _a_hora(hora: time | int | None) -> time | None:          
+      269 +    return time(hora) if isinstance(hora, int) else hora      
+      270 +                                                              
+      271 +                                                              
+      272 +@pytest.fixture                                               
+      273 +def datos(bd: Engine, hash_contrasena: str, reloj: Reloj) -> D
+          +atos:                                                         
+      274 +    """Para crear usuarios, recursos y reservas en la base de 
+          +datos de la prueba."""                                        
+      275 +    return Datos(hash_contrasena, reloj)                      
+      276 +                                                              
+      277 +                                                              
+      278 +@pytest.fixture                                               
+      279 +def trabajador(datos: Datos) -> Usuario:                      
+      280 +    return datos.trabajador()                                 
+      281 +                                                              
+      282 +                                                              
+      283 +@pytest.fixture                                               
+      284 +def responsable(datos: Datos) -> Usuario:                     
+      285 +    return datos.responsable()                                
+      286 +                                                              
+      287 +                                                              
+      288 +# --- Cliente de la API --------------------------------------
+          +-----------------                                             
+      289 +                                                              
+      290 +                                                              
+      291 +@pytest.fixture                                               
+      292 +def cliente(bd: Engine) -> Iterator[TestClient]:              
+      293 +    """Un cliente de la API sobre la base de datos de la prueb
+          +a.                                                            
+      294 +                                                              
+      295 +    Al abrirlo arranca la aplicación, que crea las tablas en l
+          +a base de                                                     
+      296 +    datos de arranque (temporal), no en la de la prueba ni en 
+          +reservas.db.                                                  
+      297 +    """                                                       
+      298 +    with TestClient(app) as cliente:                          
+      299 +        yield cliente                                         
+
+⏺ Update(src/backend/tests/conftest.py)
+  ⎿  Added 3 lines, removed 1 line
+      1 -"""Fixtures comunes de las pruebas del backend: la base de datos
+        - y el reloj.                                                    
+      1 +"""Fixtures comunes de las pruebas del backend: la base de datos
+        +, el reloj,                                                     
+      2 +los datos de prueba (usuarios, recursos y reservas, con sus toke
+        +ns) y el                                                        
+      3 +cliente de la API.                                              
+      4 
+      5  app/common/database.py crea su engine al importarse, con la ruta
+          que tenga
+      6  RESERVAS_DB_PATH en ese momento. Por eso la variable se fija aqu
+         í, antes de
+
+⏺ He ampliado src/backend/tests/conftest.py con el cliente, los tokens y la
+  creación de datos. No lo he ejecutado y no he hecho commit.
+
+  Contraseña. hash_contrasena es una fixture de sesión: calcula el hash de
+  CONTRASENA una sola vez con el hashear_contrasena de la aplicación. Todos los
+  usuarios se guardan con ese hash.
+
+  Crear datos: fixture datos. Pide la base de datos de la prueba (bd) y el
+  reloj. Guarda las entidades directamente con SessionLocal, sin seed.py, sin
+  services y sin repositories, así que un fallo en esos no rompe la preparación
+  de datos.
+
+  Método: datos.usuario(rol, usuario, nombre)
+  Qué hace: Crea un usuario. Los nombres que no se indican salen distintos en
+    cada llamada.
+  ────────────────────────────────────────
+  Método: datos.trabajador(), datos.responsable()
+  Qué hace: Atajos de usuario con su rol.
+  ────────────────────────────────────────
+  Método: datos.sala(...), datos.vehiculo(...), datos.equipo(...)
+  Qué hace: Crean un recurso con su dato propio. Admiten activo=False para los
+    inactivos.
+  ────────────────────────────────────────
+  Método: datos.reserva(recurso, solicitante, ...)
+  Qué hace: Guarda la reserva tal cual, sin comprobar reglas: se puede dejar
+    rechazada, de un día pasado o solapada. Por defecto es de mañana según el
+    reloj de la prueba, pendiente y, en una sala sin horas, de 10:00 a 11:00.
+    Las horas admiten un entero (hora_inicio=10).
+
+  Tokens. datos.token(usuario) y datos.cabeceras(usuario), que devuelve
+  {"Authorization": "Bearer …"}. Además, las fixtures trabajador y responsable
+  dan un usuario de cada rol ya creado. Por ejemplo:
+
+  cliente.get("/api/reservas/mias", headers=datos.cabeceras(trabajador))
+
+  Cliente: fixture cliente. Es un TestClient(app) sobre la base de datos de la
+  prueba. Al abrirlo, la aplicación arranca y crea las tablas en la base de
+  datos de arranque, que es temporal: no toca ni la de la prueba ni reservas.db.
+
+  Un detalle que no pediste. El token se fabrica con
+  usuarios_service._crear_token, sin pasar por el login. Es la función de la
+  aplicación que crea el token, así que el JWT es el real. El login calcularía
+  bcrypt de nuevo en cada llamada (unos 0,2–0,3 s), y lo probaremos aparte en
+  las pruebas de sesión. Pero _crear_token es privada: si prefieres no depender
+  de ella, se cambia por un login a través de la API.
+
+✻ Baked for 1h 49m 35s · done 7:06 PM
+
+※ recap: Estamos montando las pruebas del backend en la rama GCA-A2, y he ampliado tests/conftest.py con el cliente de la API, los tokens y la creación de datos. Revísalo, decide si te vale el token sin login y dime si hago commit.
+
+❯ Al ejecutar pytest --collect-only desde src/backend falla al cargar el        
+  conftest:                                                                     
+       ...  backend   GCA-A2  ~1  19:10  0.019s  pytest        
+  --collect-only                                                                
+  ImportError while loading conftest                                            
+  '/Users/raul.quiros/master/GCA/GCA-A2/src/backend/tests/conftest.py'.         
+  tests/conftest.py:28: in <module>                                             
+      from app import entidades  # noqa: E402, F401  (registra las entidades en 
+  Base.metadata)                                                                
+  E   ModuleNotFoundError: No module named 'app'                                
+       ...  backend   GCA-A2  ~1  19:10  1.051s   4  pytest 
+  --fixtures                                                                    
+  ImportError while loading conftest                                            
+  '/Users/raul.quiros/master/GCA/GCA-A2/src/backend/tests/conftest.py'.         
+  tests/conftest.py:28: in <module>                                             
+      from app import entidades  # noqa: E402, F401  (registra las entidades en 
+  Base.metadata)                                                                
+  E   ModuleNotFoundError: No module named 'app'                                
+  pytest es el del venv (src/backend/.venv/bin/pytest). Falta la configuración  
+  de pytest, que aún no habíamos creado. Configura pytest en src/backend:       
+  - que pytest a secas desde src/backend encuentre el paquete app, sin depender 
+  de python -m ni de PYTHONPATH;                                                
+  - pruebas en src/backend/tests/, separadas en unit/, integration/ y e2e/;     
+  - un marcador por nivel (unit, integration, e2e), registrado para que no      
+  salgan avisos.                                                                
+
+⏺ Write(src/backend/pytest.ini)
+  ⎿  Wrote 11 lines to src/backend/pytest.ini
+       1 [pytest]
+       2 # Se lanza desde src/backend con: pytest
+       3 testpaths = tests
+       4 # src/backend en sys.path, para que se encuentre el paquete app.
+       5 pythonpath = .
+       6 # Un marcador sin registrar es un error, no un aviso.
+       7 addopts = --strict-markers
+       8 markers =
+       9     unit: pruebas unitarias, sin base de datos ni HTTP (tests/un
+         it/)
+     … +2 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the hook that applies each level's marker by folder.
+
+⏺ Update(src/backend/tests/conftest.py)
+  ⎿  Added 17 lines
+      42      )
+      43 
+      44 
+      45 +# --- Marcadores por nivel ------------------------------------
+         +----------------                                               
+      46 +                                                               
+      47 +_CARPETA_PRUEBAS = Path(__file__).parent                       
+      48 +_NIVELES = ("unit", "integration", "e2e")                      
+      49 +                                                               
+      50 +                                                               
+      51 +def pytest_collection_modifyitems(items: list[pytest.Item]) -> 
+         +None:                                                          
+      52 +    """Marca cada prueba con su nivel según la carpeta: tests/u
+         +nit/ lleva «unit»...                                           
+      53 +                                                               
+      54 +    Así se puede lanzar un nivel con pytest -m unit sin marcar 
+         +cada prueba a mano.                                            
+      55 +    """                                                        
+      56 +    for item in items:                                         
+      57 +        partes = item.path.relative_to(_CARPETA_PRUEBAS).parts 
+      58 +        if partes and partes[0] in _NIVELES:                   
+      59 +            item.add_marker(partes[0])                         
+      60 +                                                               
+      61 +                                                               
+      62  def pytest_sessionfinish(session: pytest.Session, exitstatus: i
+          nt) -> None:
+      63      database.engine.dispose()
+      64      shutil.rmtree(_CARPETA_TEMPORAL, ignore_errors=True)
+
+⏺ Update(src/backend/tests/conftest.py)
+  ⎿  Added 2 lines
+      54      Así se puede lanzar un nivel con pytest -m unit sin marcar
+          cada prueba a mano.
+      55      """
+      56      for item in items:
+      57 +        if not item.path.is_relative_to(_CARPETA_PRUEBAS):     
+      58 +            continue                                           
+      59          partes = item.path.relative_to(_CARPETA_PRUEBAS).parts
+      60          if partes and partes[0] in _NIVELES:
+      61              item.add_marker(partes[0])
+
+⏺ He configurado pytest en src/backend. No he ejecutado nada ni he hecho commit.
+
+  src/backend/pytest.ini:
+  - pythonpath = . añade src/backend al sys.path, así que pytest a secas
+    encuentra el paquete app, sin python -m ni PYTHONPATH.
+  - testpaths = tests hace que busque las pruebas solo ahí.
+  - Registra los marcadores unit, integration y e2e, con su descripción.
+
+  Carpetas: he creado tests/unit/, tests/integration/ y tests/e2e/, cada una con
+  su __init__.py, y otro en tests/. Sirven para que git guarde las carpetas
+  aunque estén vacías, y para que dos ficheros con el mismo nombre en niveles
+  distintos (por ejemplo test_reservas.py en unit/ y en integration/) no choquen
+  al importarse.
+
+  He añadido dos cosas que no pediste:
+  1. addopts = --strict-markers. Con esto, un marcador mal escrito (por ejemplo
+     @pytest.mark.integracion) es un error en vez de pasar en silencio con un
+     aviso.
+  2. Marcado automático por carpeta. Un hook en tests/conftest.py
+     (pytest_collection_modifyitems) pone a cada prueba el marcador de su
+     carpeta. Así no hace falta escribir @pytest.mark.unit en cada fichero. Si
+     prefieres marcarlas a mano, lo quito.
+
+  Para comprobarlo, desde src/backend con el entorno activado:
+
+  pytest --collect-only
+  pytest --markers | head -5
+
+  Sin pruebas todavía, --collect-only debería cargar el conftest sin error y
+  acabar con "no tests collected" (código de salida 5). --markers debería
+  mostrar unit, integration y e2e.
+
+  Cuando haya pruebas, un nivel se lanza con pytest -m unit, pytest -m 
+  integration o pytest -m e2e, o con la carpeta: pytest tests/unit.
+
+✻ Churned for 26s · done 7:14 PM
+
+❯ ahora sí, commitea                                                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He hecho el commit 8d91955 "Configura pytest y amplía el conftest con el
+  cliente, los tokens y los datos de prueba" en la rama GCA-A2. No queda nada
+  sin guardar y no he hecho push.
+
+  Lleva estos ficheros:
+  - src/backend/pytest.ini
+  - src/backend/tests/conftest.py, con el cliente, los tokens, los datos de
+    prueba y el marcado por carpeta
+  - los __init__.py de tests/, tests/unit/, tests/integration/ y tests/e2e/
+
+  El __pycache__ de tests/ no ha entrado, porque el .gitignore ya lo excluía.
+
+✻ Crunched for 5s · done 7:15 PM
+
+❯ Ahora quiero un smoke test, en  tests/integration/smoke_test.py:              
+  1. GET /api/salud responde 200                                                
+  2. Otra que compruebe que el conftest funciona: un trabajador crea una        
+  reserva de sala para mañana por la API y la ve en /api/reservas/mias          
+  3. Otra que compruebe que reservas.db no se ha tocado                         
+                                                                                
+  Dame los comandos para ejecutar todas las pruebas, solo un nivel y con        
+  cobertura e informe HTML                                                      
+
+⏺ Write(src/backend/tests/integration/smoke_test.py)
+  ⎿  Wrote 70 lines to src/backend/tests/integration/smoke_test.py
+      1 """Pruebas de humo: la API arranca y el entorno de pruebas está b
+        ien montado."""
+      2 
+      3 import hashlib
+      4 from datetime import timedelta
+      5 from pathlib import Path
+      6 
+      7 from app.common import database
+      8 
+      9 RUTA_BD_REAL = database.RUTA_BD_POR_DEFECTO.resolve()
+     … +61 lines (ctrl+o to expand)
+
+⏺ He creado src/backend/tests/integration/smoke_test.py con las tres pruebas. Al
+  estar en integration/, todas llevan el marcador integration. No las he
+  ejecutado ni he hecho commit.
+
+  pytest recoge el fichero porque su nombre encaja con el patrón por defecto
+  *_test.py.
+
+  1. test_salud_responde_200: GET /api/salud devuelve 200 y {"base_datos": 
+     true}, contra la base de datos de la prueba.
+  2. test_trabajador_reserva_sala_y_la_ve_en_mias: comprueba que el conftest
+     funciona. Con datos crea un trabajador y una sala, y con su token reserva
+     por la API la sala para mañana (según el reloj fijado), de 10:00 a 12:00.
+     Espera 201 y PENDIENTE, y que /api/reservas/mias devuelva exactamente esa
+     reserva.
+  3. test_reservas_db_no_se_toca hace dos comprobaciones:
+     - que ni el engine de la aplicación ni el de la prueba apuntan a
+       src/backend/reservas.db, y que las sesiones usan el de la prueba;
+     - que, después de escribir una reserva por la API, reservas.db tiene el
+       mismo SHA-256 que al cargar el módulo, antes de que se ejecute ninguna
+       prueba. Si reservas.db no existe, comprueba que siga sin existir.
+
+  Comandos, desde src/backend con el entorno activado:
+
+  # Todas las pruebas
+  pytest
+
+  # Solo un nivel, por marcador o por carpeta
+  pytest -m unit
+  pytest -m integration
+  pytest -m e2e
+  pytest tests/integration
+
+  # Solo las de humo
+  pytest tests/integration/smoke_test.py -v
+
+  # Con cobertura de app: resumen en la terminal, con las líneas sin cubrir, e 
+  informe HTML
+  pytest --cov=app --cov-report=term-missing --cov-report=html
+  open htmlcov/index.html
+
+  Como unit/ y e2e/ están vacías por ahora, pytest -m unit y pytest -m e2e
+  acabarán con "no tests ran" (código de salida 5). El informe HTML se genera en
+  src/backend/htmlcov/, y tanto ese directorio como .coverage ya están en el
+  .gitignore.
+
+✻ Worked for 24s · done 7:18 PM
+
+※ recap: We're setting up the Python test environment for the backend, and I've just written three smoke tests in `tests/integration/smoke_test.py` without running them. Next step: run `pytest` from `src/backend` and paste me the result, then I'll commit if they pass.
+
+❯ Pasan las tres:                                                               
+  ================================================================= test        
+  session starts                                                                
+  =================================================================             
+  platform darwin -- Python 3.10.14, pytest-9.2.0, pluggy-1.7.0                 
+  rootdir: /Users/raul.quiros/master/GCA/GCA-A2/src/backend                     
+  configfile: pytest.ini                                                        
+  testpaths: tests                                                              
+  plugins: cov-7.1.0, playwright-0.10.0, anyio-4.16.0                           
+  collected 3 items                                                             
+                                                                                
+                                                                                
+  tests/integration/smoke_test.py ...                                           
+                                                                    [100%]      
+                                                                                
+  ================================================================== warnings   
+  summary ===================================================================   
+  .venv/lib/python3.10/site-packages/fastapi/telemetry/_api.py:10               
+    /Users/raul.quiros/master/GCA/GCA-A2/src/backend/.venv/lib/python3.10/site- 
+  packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The                
+  opentelemetry._logs module is deprecated since version 1.46.0 and will be     
+  removed in a future release. Use opentelemetry.logs instead.                  
+      from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber    
+                                                                                
+  .venv/lib/python3.10/site-packages/fastapi/testclient.py:1                    
+    /Users/raul.quiros/master/GCA/GCA-A2/src/backend/.venv/lib/python3.10/site- 
+  packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using httpx    
+  with starlette.testclient is deprecated; install httpx2 instead.              
+      from starlette.testclient import TestClient as TestClient  # noqa         
+                                                                                
+  -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html       
+  ============================================================ 3 passed, 2      
+  warnings in 0.37s                                                             
+  ============================================================                  
+  Los dos avisos son de librerías. Fíltralos en pytest.ini, cada uno por su     
+  mensaje y su módulo concretos, sin esconder los avisos de nuestro código. No  
+  cambies dependencias para quitarlos. Explícame cada filtro.                   
+  Añade también al apartado "Pruebas" de CLAUDE.md la convención de nombres:    
+  ficheros *_test.py, como smoke_test.py.                                       
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Filters in pytest.ini:
+⏺ Update(src/backend/pytest.ini)
+  ⎿  Added 6 lines
+       5  pythonpath = .
+       6  # Un marcador sin registrar es un error, no un aviso.
+       7  addopts = --strict-markers
+       8 +# Avisos de librerías que no se pueden corregir desde aquí. Cad
+         +a filtro exige                                                 
+       9 +# el mensaje, la categoría y el módulo que lo provoca: los demá
+         +s avisos, y en                                                 
+      10 +# particular los de app y tests, se siguen mostrando.          
+      11 +filterwarnings =                                               
+      12 +    ignore:The opentelemetry\._logs module is deprecated:Deprec
+         +ationWarning:fastapi\.telemetry\._api                          
+      13 +    ignore:Using `httpx` with `starlette\.testclient` is deprec
+         +ated:starlette.exceptions.StarletteDeprecationWarning:fastapi\.
+         +testclient                                                     
+      14  markers =
+      15      unit: pruebas unitarias, sin base de datos ni HTTP (tests/u
+          nit/)
+      16      integration: pruebas de la API con base de datos (tests/int
+          egration/)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 1 line
+      11  - No cambies el código de la aplicación (`src/`) para que pase
+          un test. Arreglar el proyecto no es el objetivo de este trabajo
+          .
+      12 
+      13  ## Pruebas
+      14 +- Ficheros de prueba con el nombre `*_test.py`, como `smoke_tes
+         +t.py`.                                                         
+      15 
+      16  ## Git
+      17  - Trabaja y haz commit en la rama `GCA-A2`, sin crear otras ram
+          as, salvo que Raúl pida otra cosa.
+
+⏺ He añadido a src/backend/pytest.ini un filtro por cada aviso. Los dos siguen
+  el formato acción:mensaje:categoría:módulo y solo callan un aviso si coinciden
+  las tres partes a la vez: el mensaje, la categoría y el módulo. Por eso
+  cualquier otro aviso, y en particular los que vengan de app o de tests, se
+  sigue mostrando.
+
+  Un detalle del formato: en pytest.ini, el mensaje y el módulo son expresiones
+  regulares. El mensaje tiene que coincidir desde el principio y el módulo,
+  entero. Por eso los puntos van escapados (\.).
+
+  1. El aviso de OpenTelemetry
+
+  ignore:The opentelemetry\._logs module is 
+  deprecated:DeprecationWarning:fastapi\.telemetry\._api
+
+  - Qué es: el módulo opentelemetry._logs está obsoleto y avisa en cuanto
+    alguien lo importa. FastAPI lo importa en fastapi/telemetry/_api.py,
+    línea 10.
+  - Mensaje: el principio del texto del aviso, "The opentelemetry._logs module
+    is deprecated".
+  - Categoría: DeprecationWarning, la que usa OpenTelemetry.
+  - Módulo: fastapi.telemetry._api. El aviso se lanza con stacklevel=2, así que
+    se atribuye a quien importa, no a OpenTelemetry. Es lo mismo que sale en el
+    resumen de pytest. Si un día lo importara otro módulo, el aviso volvería a
+    salir, y es lo que queremos.
+
+  2. El aviso de Starlette sobre httpx
+
+  ignore:Using `httpx` with `starlette\.testclient` is deprecated:starlette.exce
+  ptions.StarletteDeprecationWarning:fastapi\.testclient
+
+  - Qué es: Starlette avisa de que su TestClient quiere httpx2 en vez de httpx.
+    No hemos cambiado la dependencia, tal como pediste.
+  - Mensaje: "Using httpx with starlette.testclient is deprecated".
+  - Categoría: starlette.exceptions.StarletteDeprecationWarning, la clase exacta
+    que lanza Starlette. Lo he comprobado en el código instalado: hereda de
+    UserWarning, no de DeprecationWarning, así que filtrar por
+    DeprecationWarning no lo habría quitado.
+  - Módulo: fastapi.testclient. También usa stacklevel=2 y se atribuye a la
+    línea 1 de fastapi/testclient.py, que es quien importa starlette.testclient.
+
+  En CLAUDE.md, el apartado "Pruebas" ya tiene su primera regla: "Ficheros de
+  prueba con el nombre *_test.py, como smoke_test.py."
+
+  Al lanzar pytest desde src/backend deberían salir las 3 pruebas en verde y sin
+  el "warnings summary". No lo he ejecutado y no he hecho commit.
+
+✻ Cooked for 27s · done 7:23 PM
+
+❯ ya no salen los avisos, commitea                                              
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He hecho el commit ab1dba9 en la rama GCA-A2. Lleva
+  src/backend/tests/integration/smoke_test.py, los dos filtros de avisos en
+  src/backend/pytest.ini y la convención de nombres *_test.py en el apartado
+  "Pruebas" de CLAUDE.md. No queda nada sin guardar y no he hecho push.
+
+✻ Sautéed for 4s · done 7:23 PM
+
+※ recap: Estamos montando el entorno de pruebas del backend en la rama GCA-A2; ya están el conftest, pytest.ini y las tres pruebas de humo en verde, todo en commit. Lo siguiente es escribir las primeras pruebas unitarias o de integración de docs/pruebas.md.
+
+❯ Ahora las pruebas unitarias.                                                  
+                                                                                
+  Haz las de las filas de docs/pruebas.md que tienen nivel unitario con los     
+  casos clave que pone cada una. Van en tests/unit/, sin base de datos ni API:  
+  llama a los services directamente, sustituye el repository con monkeypatch    
+  donde haga falta y usa el fixture reloj                                       
+                                                                                
+  Usa parametrize con ids legibles para los vaolres límite, y comprueba siempre 
+  el error concreto, no solo que falle. Un fichero por módulo.                  
+                                                                                
+  Si algún caso no tiene sentido en unitario, dímelo. Dame el comando.          
+
+⏺ Antes de escribir, compruebo qué filas tienen nivel unitario y sus casos.
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Rows 1, 2, 4, 7, 8 and 9 are the reservas module; row 12 is usuarios. First, a
+  guard so unit tests can't touch any database:
+
+⏺ Write(src/backend/tests/unit/conftest.py)
+  ⎿  Wrote 26 lines to src/backend/tests/unit/conftest.py
+       1 """Fixtures de las pruebas unitarias."""
+       2 
+       3 import pytest
+       4 from sqlalchemy import create_engine
+       5 
+       6 from app.common import database
+       7 
+       8 
+       9 def _conexion_prohibida():
+      10     raise AssertionError(
+     … +16 lines (ctrl+o to expand)
+
+⏺ Write(src/backend/tests/unit/reservas_test.py)
+  ⎿  Wrote 931 lines to src/backend/tests/unit/reservas_test.py
+       1 """Pruebas unitarias del módulo reservas: las reglas de app/rese
+         rvas/service.py.
+       2 
+       3 Cubre las filas 1, 2, 4, 7, 8 y 9 de docs/pruebas.md. Sin base d
+         e datos: los
+       4 repositories de reservas y de recursos se sustituyen por uno en
+         memoria
+       5 (fixture repo). El reloj es el de conftest: lunes 14 de diciembr
+         e de 2026,
+       6 09:00 en Madrid, salvo que la prueba lo cambie.
+     … +925 lines (ctrl+o to expand)
+
+⏺ Now usuarios:
+
+⏺ Write(src/backend/tests/unit/usuarios_test.py)
+  ⎿  Wrote 156 lines to src/backend/tests/unit/usuarios_test.py
+      1 """Pruebas unitarias del módulo usuarios: sesión, token y rol (ap
+        p/usuarios/service.py).
+      2 
+      3 Cubre la parte unitaria de la fila 12 de docs/pruebas.md. Sin bas
+        e de datos:
+      4 el repository de usuarios se sustituye por un diccionario (fixtur
+        e usuarios).
+      5 El token no usa el reloj de las pruebas, sino datetime.now(): los
+         tokens
+      6 caducados se fabrican con un «exp» pasado.
+     … +150 lines (ctrl+o to expand)
+
+⏺ He escrito las pruebas unitarias en src/backend/tests/unit/, un fichero por
+  módulo. No las he ejecutado ni he hecho commit.
+
+  reservas_test.py: filas 1, 2, 4, 7, 8 y 9.
+  - Llama directamente a app.reservas.service.
+  - Los repositories de reservas y de recursos se sustituyen con monkeypatch por
+    uno en memoria (fixture repo), que trae una sala, un vehículo y un equipo.
+  - Guarda las llamadas a cambiar_estado, así que también se comprueba qué se
+    cambiaría: resuelta_por_id, resuelta_en en UTC y motivo_rechazo sin espacios
+    a los lados.
+
+  usuarios_test.py: la parte unitaria de la fila 12.
+  - Login, token y rol, con el repository de usuarios sustituido por un
+    diccionario.
+  - Los tokens caducados, con firma falsa, sin sub, sin exp, etc. se fabrican
+    con PyJWT y la clave de la aplicación.
+
+  En los dos, los valores límite van con parametrize e ids legibles (hoy+30,
+  a-las-07:59, contigua-despues, 37-enes-son-74-bytes…). Cada error se comprueba
+  con una ayuda, comprobar_error, que exige la clase exacta (no una subclase) y
+  su codigo. En los casos donde importa, también el mensaje.
+
+  Casos que no tienen sentido en unitario. Dependen de la consulta del
+  repository o del controller, así que van a integración:
+
+  ┌──────┬───────────────────────┬──────────────────────────────────────────┐
+  │ Fila │         Caso          │                 Por qué                  │
+  ├──────┼───────────────────────┼──────────────────────────────────────────┤
+  │      │ Cuerpo sin motivo,    │ Lo valida Pydantic en el controller, no  │
+  │ 1    │ hora "25:00" → 422    │ el service.                              │
+  │      │ VALIDACION            │                                          │
+  ├──────┼───────────────────────┼──────────────────────────────────────────┤
+  │      │ Rechazada y cancelada │ Ese filtro está en la consulta SQL de    │
+  │ 2    │  no bloquean; otro    │ listar_vivas. En unitario el repositorio │
+  │      │ recurso u otro día no │  falso devuelve lo que le pongo, así que │
+  │      │                       │  solo probaría el falso.                 │
+  ├──────┼───────────────────────┼──────────────────────────────────────────┤
+  │ 7,   │ Un trabajador recibe  │ Lo exige una dependencia del controller. │
+  │ 12   │ 403 al aprobar o      │  En unitario pruebo la regla que usa,    │
+  │      │ rechazar              │ exigir_rol.                              │
+  ├──────┼───────────────────────┼──────────────────────────────────────────┤
+  │ 8    │ Después de cancelar,  │ Necesita el estado guardado y la         │
+  │      │ el tramo queda libre  │ consulta real.                           │
+  ├──────┼───────────────────────┼──────────────────────────────────────────┤
+  │ 9    │ mes=2026-13 → 422     │ Es el patrón del parámetro en el         │
+  │      │ VALIDACION            │ controller.                              │
+  └──────┴───────────────────────┴──────────────────────────────────────────┘
+
+  Cosas que he hecho sin que las pidieras:
+  1. tests/unit/conftest.py, con una fixture autouse que enlaza SessionLocal a
+     un engine que no puede abrir conexiones. Si una prueba unitaria toca la
+     base de datos por un repository sin sustituir, falla con un mensaje claro
+     en vez de hacerlo en silencio.
+  2. Las carreras de aprobar, rechazar y cancelar en unitario. Pasan todas las
+     comprobaciones pero cambiar_estado devuelve False, y esperan
+     RESERVA_NO_PENDIENTE o RESERVA_NO_CANCELABLE. Son de la fila 16, que es de
+     integración, pero en unitario es la única forma de llegar a esa rama del
+     service de forma repetible.
+  3. se_puede_cancelar (fila 8) se prueba a través de listar_mias. Es la función
+     pública que lo calcula.
+  4. En usuarios_test.py no uso el hash de sesión del conftest, sino uno propio 
+     de 4 rondas de bcrypt. El login compara la contraseña en cada caso, y con 4
+     rondas es inmediato.
+
+  Comando, desde src/backend con el entorno activado:
+
+  pytest -m unit -v
+
+  O un solo fichero, por ejemplo pytest tests/unit/reservas_test.py -v.
+
+✻ Worked for 4m 33s · done 7:42 PM
+
+※ recap: Estamos montando el entorno de pruebas del backend en la rama GCA-A2, y acabo de escribir las pruebas unitarias de reservas y usuarios, sin ejecutar ni commitear. Lo siguiente es que lances `pytest -m unit -v` desde `src/backend` y me pegues el resultado.
+
+❯ pasan 123 y falla 1:                                                          
+  ======================================================================        
+  FAILURES                                                                      
+  =======================================================================       
+  _______________________________________________                               
+  test_ocupacion_mes_dia_completo_reservado_sale_ocupado                        
+  ________________________________________________                              
+                                                                                
+  repo = <tests.unit.reservas_test.RepoFalso object at 0x10b70aa10>, reloj =    
+  <tests.conftest.Reloj object at 0x10b697af0>                                  
+                                                                                
+      def test_ocupacion_mes_dia_completo_reservado_sale_ocupado(repo, reloj):  
+          reloj.fijar(date(2026, 12, 14), time(9, 0))                           
+          dia = date(2026, 12, 20)                                              
+          repo.vivas = [reserva(VEHICULO_ID, trabajador(), dia)]                
+                                                                                
+          ocupacion = service.consultar_ocupacion_mes(VEHICULO_ID, 2026, 12)    
+                                                                                
+  >       assert [d.fecha for d in ocupacion.dias if d.ocupado] == [dia]        
+  E       assert [datetime.dat...2026, 12, 20)] == [datetime.date(2026, 12,     
+  20)]                                                                          
+  E                                                                             
+  E         At index 0 diff: datetime.date(2026, 12, 14) != datetime.date(2026, 
+  12, 20)                                                                       
+  E         Left contains one more item: datetime.date(2026, 12, 20)            
+  E                                                                             
+  E         Full diff: (-: missing in left side, +: extra in left side)         
+  E           [                                                                 
+  E         +     datetime.date(2026, 12, 14),                                  
+  E               datetime.date(2026, 12, 20),                                  
+  E           ]                                                                 
+                                                                                
+  tests/unit/reservas_test.py:921: AssertionError                               
+  ================================================================== warnings   
+  summary ===================================================================   
+  .venv/lib/python3.10/site-packages/jwt/api_jwt.py:149                         
+    /Users/raul.quiros/master/GCA/GCA-A2/src/backend/.venv/lib/python3.10/site- 
+  packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is        
+  10bytes long, which is below the minimum recommended length of 32 bytes for   
+  SHA256. See RFC 7518 Section 3.2.                                             
+      return self._jws.encode(                                                  
+                                                                                
+  -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html       
+  =============================================================== short test    
+  summary info ===============================================================  
+  FAILED tests/unit/reservas_test.py::test_ocupacion_mes_dia_completo_reservado 
+  _sale_ocupado - assert [datetime.dat...2026, 12, 20)] == [datetime.date(2026, 
+  12, 20)]                                                                      
+  =============================================== 1 failed, 123 passed, 3       
+  deselected, 1 warning in 0.27s                                                
+  ================================================                              
+  ¿Es fallo de la prueba o de la aplicación?                                    
+  Además sale un aviso nuevo, InsecureKeyLengthWarning de jwt: la clave HMAC    
+  tiene 10 bytes.                                                               
+
+⏺ Las dos cosas son fallos de la prueba, no de la aplicación.
+
+  1. El fallo. El reloj de la prueba está a las 09:00 del 14. Un vehículo se
+  reserva por día completo y su día empieza a las 08:00, así que a esa hora el
+  14 ya ha empezado. Según las Aclaraciones ("Hoy: lo que ya ha empezado se
+  muestra como ocupado"), la aplicación lo marca bien como ocupado. La prueba
+  solo quería comprobar el efecto de la reserva del 20 y no tuvo en cuenta el
+  día de hoy. La corrijo poniendo el reloj a las 07:00, antes de que empiece el
+  día:
+
+⏺ Update(src/backend/tests/unit/reservas_test.py)
+  ⎿  Added 2 lines, removed 1 line
+      912 
+      913 
+      914  def test_ocupacion_mes_dia_completo_reservado_sale_ocupado(rep
+           o, reloj):
+      915 -    reloj.fijar(date(2026, 12, 14), time(9, 0))               
+      915 +    # A las 07:00 el día completo de hoy aún no ha empezado: s
+          +olo ocupa la reserva.                                         
+      916 +    reloj.fijar(date(2026, 12, 14), time(7, 0))               
+      917      dia = date(2026, 12, 20)
+      918      repo.vivas = [reserva(VEHICULO_ID, trabajador(), dia)]
+      919 
+
+⏺ Lo provoca mi prueba firma-falsa, que firma el token con una clave de 10
+  bytes; no tocaré el aviso, sino que daré a la clave falsa la longitud
+  suficiente. · summary
+
+⏺ Update(src/backend/tests/unit/usuarios_test.py)
+  ⎿  Added 1 line, removed 1 line
+      121  @pytest.mark.parametrize(
+      122      "valor",
+      123      [
+      124 -        pytest.param(token({"sub": "1", "exp": dentro_de(hours
+          -=1)}, "otra-clave"), id="firma-falsa"),                       
+      124 +        pytest.param(token({"sub": "1", "exp": dentro_de(hours
+          +=1)}, OTRA_CLAVE), id="firma-falsa"),                         
+      125          pytest.param("esto-no-es-un-jwt", id="mal-formado"),
+      126          pytest.param(token({"sub": "ana", "exp": dentro_de(hou
+           rs=1)}), id="sub-no-numerico"),
+      127          pytest.param(token({"exp": dentro_de(hours=1)}), id="s
+           in-sub"),
+
+⏺ Update(src/backend/tests/unit/usuarios_test.py)
+  ⎿  Added 4 lines
+      27  # Con 4 rondas, comprobar la contraseña es inmediato; el coste 
+          va dentro del hash.
+      28  HASH = bcrypt.hashpw(CONTRASENA.encode(), bcrypt.gensalt(rounds
+          =4)).decode()
+      29 
+      30 +# Una clave distinta de la de la aplicación, para fabricar toke
+         +ns con firma falsa.                                            
+      31 +# Con 32 bytes o más, como pide RFC 7518 para HS256: si no, PyJ
+         +WT avisa.                                                      
+      32 +OTRA_CLAVE = "otra-clave-que-no-es-la-de-la-aplicacion"        
+      33 
+      34 +                                                               
+      35  # --- Ayudas --------------------------------------------------
+          ----------------
+      36 
+      37 
+
+⏺ He hecho los dos cambios. No los he ejecutado y no he hecho commit.
+
+  1. El test que fallaba, en reservas_test.py. Ahora pone el reloj a las 07:00
+     del 14 y deja un comentario con el motivo.
+  2. El aviso, en usuarios_test.py. He añadido la constante OTRA_CLAVE, de 40
+     bytes. La prueba de firma falsa la usa en lugar de "otra-clave".
+
+  Para comprobarlo, desde src/backend:
+
+  pytest -m unit
+
+  Deberían pasar las 124 y no salir ningún aviso.
+
+✻ Baked for 16s · done 8:00 PM
+
+❯ pasan las 124 sin avisos! commitea                                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ He hecho el commit 0129f8c "Añade las pruebas unitarias de reservas y
+  usuarios" en la rama GCA-A2. Lleva tres ficheros de src/backend/tests/unit/:
+  - conftest.py, la fixture que impide usar la base de datos;
+  - reservas_test.py;
+  - usuarios_test.py.
+
+  No queda nada sin guardar y no he hecho push.
+
+✻ Baked for 4s · done 8:00 PM
