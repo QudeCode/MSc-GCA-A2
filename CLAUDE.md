@@ -13,7 +13,7 @@ Trabajo de máster: partiendo de la aplicación ya hecha, crear un entorno de pr
 ## Pruebas
 
 ## Git
-- Trabaja y haz commit directamente en `main`, sin crear ramas, salvo que Raúl pida otra cosa.
+- Trabaja y haz commit en la rama `GCA-A2`, sin crear otras ramas, salvo que Raúl pida otra cosa.
 
 ## Nombres
 - Nombres del dominio en español: `Reserva`, `Recurso`, `motivo_rechazo`...
