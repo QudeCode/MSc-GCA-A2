@@ -12,6 +12,7 @@ Trabajo de máster: partiendo de la aplicación ya hecha, crear un entorno de pr
 
 ## Pruebas
 - Ficheros de prueba con el nombre `*_test.py`, como `smoke_test.py`.
+- Cobertura de las unitarias y las de integración, con ramas, desde `src/backend`: `pytest -m "unit or integration" --cov=app --cov-branch --cov-report=term-missing --cov-report=html`. El informe HTML queda en `src/backend/htmlcov/index.html`. `seed.py` no se mide (ver `src/backend/.coveragerc`).
 
 ## Git
 - Trabaja y haz commit en la rama `GCA-A2`, sin crear otras ramas, salvo que Raúl pida otra cosa.

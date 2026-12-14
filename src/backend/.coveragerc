@@ -1,0 +1,8 @@
+# Configuración de coverage. pytest-cov la lee al lanzar pytest desde src/backend.
+
+[run]
+omit =
+    # seed.py carga los datos iniciales a mano y queda fuera del plan de
+    # pruebas (docs/pruebas.md, "Fuera de las pruebas"). Lo demás que no se
+    # cubre se sigue midiendo, para que se vea en el informe.
+    app/seed.py
